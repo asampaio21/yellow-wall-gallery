@@ -302,7 +302,9 @@
       shown.addEventListener("load", function () { lbStage.classList.remove("is-waiting"); }, { once: true });
     lbStage.appendChild(shown);
     lbTitle.textContent = item.caption.title;
-    lbDetail.textContent = item.caption.detail;
+    // each photo's own place and date when known, otherwise the entry's caption
+    var ph = item.photo;
+    lbDetail.textContent = ph.place || ph.date ? [ph.place, ph.date].filter(Boolean).join(" · ") : item.caption.detail;
     lbCount.textContent = items.length > 1 ? lbIndex + 1 + " / " + items.length : "";
     lbPrev.hidden = lbNext.hidden = items.length < 2;
   }
