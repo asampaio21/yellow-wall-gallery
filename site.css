@@ -792,3 +792,6 @@ html.yw-motion { scroll-behavior: auto; }
 .yw-flash { opacity: min(1, calc(var(--flash, 0) * 40)); }
 
 .yw-flash { --r: calc(var(--fr, var(--flash, 0)) * 175vmax); }
+
+/* photos still downloading show a soft placeholder tint instead of an empty box */
+.yw-photo.is-loading { background: rgba(17, 18, 20, 0.1); }
