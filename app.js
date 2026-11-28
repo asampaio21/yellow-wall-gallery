@@ -171,6 +171,18 @@
     if (history.replaceState) history.replaceState(null, "", "#" + id);
   });
 
+  /* ---------- discourage saving photos ----------
+     A website can't block screenshots, but it can turn off the easy ways to
+     save a photo: right-click "Save image", dragging it off the page, and the
+     long-press menu on phones. */
+  document.addEventListener("contextmenu", function (e) {
+    var t = e.target instanceof Element ? e.target : null;
+    if (t && t.closest("img, video, .yw-open, .yw-lb__stage")) e.preventDefault();
+  });
+  document.addEventListener("dragstart", function (e) {
+    if (e.target instanceof Element && e.target.closest("img, video")) e.preventDefault();
+  });
+
   /* ---------- fill text ---------- */
   document.querySelectorAll("[data-owner]").forEach(function (n) {
     n.textContent = site.owner;
@@ -255,6 +267,7 @@
   /* ---------- lightbox ---------- */
   var lb = document.querySelector(".yw-lb");
   var lbStage = lb.querySelector(".yw-lb__stage");
+  lbStage.setAttribute("data-mark", "© " + site.owner);
   (function () {
     var sx = 0, sy = 0, tracking = false;
     lbStage.addEventListener("pointerdown", function (e) {

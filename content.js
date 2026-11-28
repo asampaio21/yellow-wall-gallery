@@ -11,21 +11,20 @@
  */
 
 window.SITE = {
-  owner: "Your Name",
+  owner: "Antonio",
   headline: "Every photo starts with a flash.",
-  email: "hello@example.com",
+  email: "tomlsampaio@gmail.com",
   // Lines that appear one at a time under the camera as the flash builds up.
   introSteps: ["Frame it.", "Hold still.", "Flash."],
   // Words in the moving band between the gallery and the pieces.
   marquee: ["Photographs", "Portraits", "Places", "Moments"],
-  instagram: "https://www.instagram.com/",
+  instagram: "https://www.instagram.com/_asampaio___/",
   year: "2026",
   about: [
-    "Write a few lines about yourself and this project: where you shoot, what you look for, and why these photos belong together.",
-    "Add where people can find more of your work, or what you are shooting next.",
+    "My name is Antonio. I was born and raised in Rio de Janeiro, Brazil.",
+    "I like playing football and table tennis, but photography is one of my favourite hobbies. I take photos with a Leica D-Lux 7. I like to photograph buildings, city streets and the light at the end of the day. This gallery shows some of my best photos from London, Edinburgh, Munich, Athens, Santorini and Rio de Janeiro.",
   ],
-  // No portrait yet: this square says TEMPLATE until you add one.
-  aboutPhoto: { alt: "Portrait of the photographer" },
+  aboutPhoto: { src: "photos/1200/about.jpg", src2x: "photos/full/about.jpg", sw: 800, lw: 1717, w: 1717, h: 2576, alt: "Portrait of Antonio" },
 
   // One photo shows on its own; two or more become a swipeable set with dots.
   gallery: [
