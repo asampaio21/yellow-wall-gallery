@@ -50,7 +50,18 @@
       };
       img.addEventListener("load", done);
       img.addEventListener("error", done);
-      img.src = opts && opts.full && photo.full ? photo.full : photo.src;
+      // Responsive sizes: the browser picks the sharpest copy this screen needs.
+      // 1200px for phones and the page column, 2400px for big/high-res screens,
+      // and the untouched original in the full-screen viewer.
+      var srcset = [];
+      if (photo.sw) srcset.push(photo.src + " " + photo.sw + "w");
+      if (photo.src2x && photo.lw) srcset.push(photo.src2x + " " + photo.lw + "w");
+      if (opts && opts.full && photo.full && photo.fw) srcset.push(photo.full + " " + photo.fw + "w");
+      if (srcset.length) {
+        img.sizes = (opts && opts.sizes) || "(max-width: 720px) 92vw, 540px";
+        img.srcset = srcset.join(", ");
+      }
+      img.src = photo.src;
       if (img.complete) done();
       return img;
     }
@@ -73,7 +84,13 @@
     var btn = el("button", "yw-open");
     btn.type = "button";
     btn.setAttribute("aria-label", "Open " + (photo.src ? photo.alt : note) + " full screen");
-    btn.appendChild(photoOrSlot(photo, note));
+    // smaller display sizes for the collage and the sideways strip
+    var sizes = /^series/.test(groupName)
+      ? "(max-width: 720px) 45vw, 320px"
+      : groupName === "pieces"
+        ? "(max-width: 720px) 46vw, 340px"
+        : "(max-width: 720px) 92vw, 540px";
+    btn.appendChild(photoOrSlot(photo, note, { sizes: sizes }));
     btn.addEventListener("click", function () {
       openLightbox(groupName, index, btn);
     });
@@ -279,7 +296,7 @@
     var items = groups[lbGroup];
     var item = items[lbIndex];
     lbStage.textContent = "";
-    var shown = photoOrSlot(item.photo, item.note, { eager: true, full: true });
+    var shown = photoOrSlot(item.photo, item.note, { eager: true, full: true, sizes: "100vw" });
     lbStage.classList.toggle("is-waiting", shown.tagName === "IMG" && !shown.complete);
     if (shown.tagName === "IMG")
       shown.addEventListener("load", function () { lbStage.classList.remove("is-waiting"); }, { once: true });
