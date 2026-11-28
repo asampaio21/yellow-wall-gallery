@@ -1,0 +1,794 @@
+/* Yellow Wall: the gallery's styles. */
+:root {
+  --yw-yellow: #f4ec2a;
+  --yw-yellow-hi: #fbf6a0;
+  --yw-yellow-lo: #e2d91c;
+  --yw-ink: #141414;
+  --yw-night: #111214;
+  --yw-cobalt: #2e3fb0;
+  --yw-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --yw-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
+  --yw-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; overflow-x: clip; }
+
+.yw-body {
+  margin: 0;
+  background: var(--yw-yellow);
+  color: var(--yw-ink);
+  font-family: var(--yw-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+.yw-body ::selection { background: var(--yw-ink); color: var(--yw-yellow); }
+.yw-body :focus-visible { outline: 2px solid var(--yw-cobalt); outline-offset: 3px; }
+.yw-sr {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* ---------- corners ---------- */
+.yw-corner { position: fixed; z-index: 40; color: var(--yw-ink); transition: color 0.4s ease; }
+html[data-zone="night"] .yw-corner,
+html:not([data-zone]) .yw-corner { color: var(--yw-yellow); }
+.yw-corner--tl { top: 14px; left: 16px; }
+.yw-corner--tr { top: 12px; right: 14px; }
+.yw-corner--bl { bottom: 14px; left: 16px; }
+.yw-corner--br { bottom: 16px; right: 16px; }
+
+.yw-mark { display: block; color: inherit; text-decoration: none; line-height: 1; }
+.yw-mark small { display: block; font-size: 15px; font-weight: 500; margin-bottom: 6px; }
+.yw-wordmark {
+  display: block;
+  font-size: clamp(24px, 2.8vw, 36px);
+  font-weight: 850;
+  font-style: italic;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  transform: skewX(-8deg) rotate(-5deg);
+  transform-origin: left bottom;
+}
+.yw-monogram-link { display: block; color: inherit; }
+.yw-monogram { display: block; width: 56px; height: 56px; transition: transform 0.6s var(--yw-ease); }
+.yw-monogram-link:hover .yw-monogram { transform: rotate(-28deg); }
+
+.yw-nav ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.yw-nav a {
+  color: inherit; text-decoration: none; display: inline-block;
+  font-size: clamp(16px, 1.35vw, 20px); font-weight: 500;
+  transition: transform 0.25s var(--yw-ease);
+}
+.yw-nav a:hover { transform: translateX(6px); }
+
+.yw-hello {
+  display: inline-flex; align-items: center;
+  background: var(--yw-ink); color: var(--yw-yellow);
+  font: inherit; font-weight: 600; font-size: 15px; text-decoration: none;
+  padding: 12px 20px; border: 0; border-radius: 999px; cursor: pointer;
+  transition: transform 0.25s var(--yw-ease), background-color 0.4s ease, color 0.4s ease;
+}
+html[data-zone="night"] .yw-hello,
+html:not([data-zone]) .yw-hello { background: var(--yw-yellow); color: var(--yw-ink); }
+.yw-hello:hover { transform: rotate(-4deg) scale(1.04); }
+.yw-hello:active { transform: scale(0.97); }
+
+/* ---------- custom cursor (replaces the system pointer) ---------- */
+.yw-ring, .yw-pointer { display: none; }
+/* hide the normal mouse pointer everywhere while the custom one is active */
+.yw-has-ring, .yw-has-ring * { cursor: none !important; }
+
+.yw-has-ring .yw-ring,
+.yw-has-ring .yw-pointer {
+  display: block; position: fixed; top: 0; left: 0; z-index: 200;
+  pointer-events: none; will-change: transform;
+  transition: opacity 0.2s ease;
+}
+/* the ring scales and counter-rotates around the pointer point */
+.yw-has-ring .yw-ring { transform-origin: 0 0; }
+/* hidden until the mouse moves, and while it is outside the window */
+.yw-has-ring:not(.yw-cursor-in) .yw-ring,
+.yw-has-ring:not(.yw-cursor-in) .yw-pointer { opacity: 0; }
+
+.yw-pointer {
+  width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%;
+  background: var(--yw-ink);
+}
+.yw-pointer.is-hidden { opacity: 0; }
+
+.yw-ring span {
+  display: block; width: 30px; height: 30px; margin: -15px 0 0 -15px;
+  border: 1.5px solid var(--yw-ink); border-radius: 50%;
+  transition: transform 0.35s var(--yw-ease), border-color 0.4s ease, background-color 0.25s ease;
+}
+.yw-ring em {
+  position: absolute; left: 0; top: 0; transform: translate(-50%, -50%);
+  font: 600 13px/1 var(--yw-sans); font-style: normal; color: var(--yw-ink);
+  opacity: 0; transition: opacity 0.2s ease;
+}
+/* over links and buttons: swell */
+.yw-ring.is-link span { transform: scale(1.5); }
+/* over a photo: fill yellow and say View */
+.yw-ring.is-view span { transform: scale(2.4); background: var(--yw-yellow); border-color: var(--yw-ink); }
+.yw-ring.is-view em { opacity: 1; }
+/* press feedback */
+.yw-ring.is-down span { transform: scale(0.8); }
+.yw-ring.is-view.is-down span { transform: scale(2.1); }
+
+/* a thin contrasting halo keeps the cursor visible on yellow AND on black
+   (photos, the Say hello pill, the footer) */
+.yw-ring span { box-shadow: 0 0 0 1px rgba(244, 236, 42, 0.9), inset 0 0 0 1px rgba(244, 236, 42, 0.9); }
+.yw-pointer { box-shadow: 0 0 0 1.5px var(--yw-yellow); }
+
+/* on dark areas (night intro, footer, photo viewer) the colours swap */
+html[data-zone="night"] .yw-ring:not(.is-view) span,
+.yw-lb-open .yw-ring:not(.is-view) span {
+  border-color: var(--yw-yellow);
+  box-shadow: 0 0 0 1px rgba(20, 20, 20, 0.9), inset 0 0 0 1px rgba(20, 20, 20, 0.9);
+}
+html[data-zone="night"] .yw-pointer,
+.yw-lb-open .yw-pointer { background: var(--yw-yellow); box-shadow: 0 0 0 1.5px var(--yw-ink); }
+
+/* ---------- camera intro ----------
+   Layout: the camera and the words sit in separate grid rows, so they can
+   never overlap at any screen size. Padding keeps both clear of the fixed
+   corner chrome. --flash and --wash (0..1) are set from scroll in app.js. */
+/* a long intro: the film and flash take their time, like a product reveal */
+.yw-intro { position: relative; height: 440vh; height: 440svh; background: var(--yw-night); }
+.yw-intro__stage {
+  position: sticky; top: 0; height: 100vh; height: 100dvh; overflow: hidden;
+  display: grid; grid-template-rows: minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  row-gap: clamp(12px, 2.4vh, 28px);
+  padding: clamp(84px, 11vh, 120px) 20px clamp(96px, 12vh, 132px);
+}
+.yw-intro__cam {
+  grid-row: 1; grid-column: 1; min-height: 0; width: 100%; height: 100%;
+  display: grid; place-items: center; z-index: 1;
+  container-type: size;
+}
+/* the camera always fits its row: as wide as possible without being taller
+   than the row (container units), never wider than the screen */
+.yw-intro__camwrap {
+  position: relative; aspect-ratio: 1000 / 982; will-change: transform;
+  width: min(100%, 46vh, 640px);
+  width: min(100cqw, 100cqh * 1.018, 640px);
+  transform: scale(calc(1 + var(--ff, 0) * 0.28)) rotate(calc(var(--ff, 0) * -4deg));
+}
+.yw-intro__camimg {
+  display: block; width: 100%; height: 100%; object-fit: contain;
+  filter: drop-shadow(0 30px 60px rgba(0, 0, 0, 0.55));
+}
+/* the flash bulb: a glowing point at the exact bulb position in the photo */
+.yw-intro__bulb {
+  position: absolute; left: 48.96%; top: 23.62%;
+  width: 9%; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%);
+  background: radial-gradient(circle, #ffffff 0%, rgba(255, 252, 214, 0.9) 30%, rgba(244, 236, 42, 0) 70%);
+  opacity: calc(0.25 + var(--charge, 0) * 0.75); pointer-events: none;
+  mix-blend-mode: screen;
+}
+.yw-intro__glow {
+  grid-row: 1; grid-column: 1; align-self: center;
+  width: min(70vmin, 620px); aspect-ratio: 1; border-radius: 50%;
+  z-index: 0; pointer-events: none;
+  background: radial-gradient(circle, rgba(244, 236, 42, 0.22) 0%, rgba(244, 236, 42, 0.08) 45%, rgba(244, 236, 42, 0) 70%);
+}
+.yw-intro__stars { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.yw-star {
+  position: absolute; width: 2px; height: 2px; border-radius: 50%;
+  background: var(--yw-yellow-hi); opacity: 0.7;
+  will-change: transform, opacity;
+}
+/* the burst: a bloom of light that grows out of the bulb. --flash (0..1)
+   drives both its radius and strength, so it never looks like a grey fade */
+.yw-flash {
+  position: absolute; inset: 0; z-index: 4; pointer-events: none;
+  --r: calc(var(--flash, 0) * 160vmax);
+  background: radial-gradient(
+    circle at var(--fx, 50%) var(--fy, 30%),
+    #ffffff 0,
+    #fffef2 calc(var(--r) * 0.3),
+    rgba(255, 251, 205, 0.98) calc(var(--r) * 0.6),
+    rgba(255, 249, 170, 0.9) calc(var(--r) * 0.85),
+    rgba(255, 249, 170, 0) var(--r)
+  );
+  opacity: min(1, calc(var(--flash, 0) * 4));
+}
+/* the light settles into the wall colour */
+.yw-intro__wash {
+  position: absolute; inset: 0; z-index: 5; pointer-events: none;
+  background: var(--yw-yellow); opacity: var(--wash, 0);
+}
+.yw-intro__copy {
+  grid-row: 2; grid-column: 1; position: relative; z-index: 2;
+  width: 100%; max-width: 560px; text-align: center; color: var(--yw-yellow);
+  transform: none;
+}
+.yw-intro__title {
+  margin: 0; font-size: clamp(30px, min(6.2vw, 5.4vh), 58px);
+  font-weight: 750; line-height: 1.04; letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.yw-intro__sub { margin: 10px 0 18px; font-size: clamp(15px, 2vh, 18px); color: var(--yw-yellow-hi); }
+.yw-seeall {
+  display: inline-flex; align-items: center; gap: 10px;
+  border: 1.5px solid var(--yw-yellow); border-radius: 999px;
+  min-height: 44px; padding: 11px 22px; color: var(--yw-yellow); text-decoration: none;
+  font-size: 15px; font-weight: 600;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+.yw-seeall span { display: inline-block; transition: transform 0.35s var(--yw-ease); }
+.yw-seeall:hover { background: var(--yw-yellow); color: var(--yw-ink); }
+.yw-seeall:hover span { transform: translateY(4px); }
+
+/* ---------- template slot + photos ---------- */
+.yw-slot {
+  position: relative; width: 100%; aspect-ratio: 1;
+  display: grid; place-items: center;
+  background: var(--yw-ink); color: var(--yw-yellow);
+}
+.yw-slot__word {
+  font-family: var(--yw-mono); font-size: clamp(13px, 1.5vw, 18px);
+  letter-spacing: 0.32em; text-transform: uppercase; padding-left: 0.32em;
+}
+.yw-slot__note {
+  position: absolute; left: 12px; bottom: 10px;
+  font-family: var(--yw-mono); font-size: 11px; opacity: 0.75;
+}
+.yw-photo { display: block; width: 100%; height: auto; }
+
+/* ---------- gallery column ---------- */
+.yw-gallery {
+  display: flex; flex-direction: column; align-items: center;
+  gap: clamp(72px, 12svh, 140px); padding: 18svh 20px 12svh;
+}
+.yw-entry { margin: 0; width: min(440px, 76vw); display: flex; flex-direction: column; align-items: center; }
+.yw-entry:nth-child(3n + 3) { width: min(360px, 66vw); }
+.yw-entry:nth-child(4n + 4) { width: min(500px, 82vw); }
+.yw-frame { width: 100%; transition: transform 0.5s var(--yw-ease); }
+.yw-entry:hover .yw-frame { transform: rotate(-1.2deg) scale(1.015); }
+.yw-entry figcaption { margin-top: 14px; text-align: center; font-size: 16px; font-weight: 500; }
+.yw-entry figcaption span { display: block; margin-top: 4px; font-family: var(--yw-mono); font-size: 12px; }
+
+.yw-carousel { position: relative; width: 100%; }
+.yw-carousel__track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.yw-carousel__track::-webkit-scrollbar { display: none; }
+.yw-carousel__slide { flex: 0 0 100%; scroll-snap-align: center; }
+.yw-dots {
+  position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%);
+  display: flex; gap: 4px;
+}
+.yw-dot {
+  width: 22px; height: 22px; padding: 0; border: 0; background: none; cursor: pointer;
+  display: grid; place-items: center;
+}
+.yw-dot::before {
+  content: ""; width: 9px; height: 9px; border-radius: 50%;
+  border: 1.5px solid var(--yw-yellow); transition: background-color 0.2s ease, transform 0.2s ease;
+}
+.yw-dot:hover::before { transform: scale(1.25); }
+.yw-dot[aria-current="true"]::before { background: var(--yw-yellow); }
+
+/* ---------- headings ---------- */
+.yw-h2 {
+  margin: 0 0 6svh;
+  font-size: clamp(48px, 7.5vw, 104px); font-weight: 850; font-style: italic;
+  line-height: 0.9; letter-spacing: -0.04em; text-transform: uppercase;
+  transform: skewX(-8deg); transform-origin: left bottom;
+}
+
+/* ---------- pieces (scattered cut-outs) ---------- */
+.yw-pieces { padding: 10svh max(20px, 5vw) 14svh; }
+.yw-pieces .yw-h2 { text-align: center; transform-origin: center bottom; }
+.yw-pieces__board { position: relative; max-width: 1200px; height: min(82vw, 860px); margin: 0 auto; }
+.yw-piece {
+  position: absolute; margin: 0;
+  left: var(--x); top: var(--y); width: var(--w);
+  transform: rotate(var(--r));
+  transition: transform 0.45s var(--yw-ease);
+}
+.yw-piece .yw-slot { box-shadow: 0 22px 44px -20px rgba(20, 20, 20, 0.6); }
+.yw-piece:hover { z-index: 5; transform: rotate(0deg) scale(1.06); }
+
+/* ---------- series strip ---------- */
+.yw-series { padding: 8svh 0 12svh; }
+.yw-series .yw-h2 { padding: 0 max(20px, 5vw); }
+.yw-series__track {
+  display: flex; gap: clamp(28px, 4vw, 56px); overflow-x: auto;
+  padding: 0 max(20px, 5vw) 24px; scroll-snap-type: x proximity;
+}
+.yw-set { flex: 0 0 auto; scroll-snap-align: start; }
+.yw-set__row { display: flex; gap: 8px; }
+.yw-set__row .yw-slot, .yw-set__row .yw-photo { width: clamp(150px, 18vw, 240px); }
+.yw-set__row .yw-photo { aspect-ratio: 1; object-fit: cover; }
+.yw-set h3 { margin: 14px 0 2px; font-size: 18px; font-weight: 600; }
+.yw-set p { margin: 0; font-family: var(--yw-mono); font-size: 12px; }
+
+/* ---------- about ---------- */
+.yw-about {
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: clamp(28px, 5vw, 80px); align-items: end;
+  max-width: 1120px; margin: 0 auto; padding: 10svh max(20px, 5vw) 16svh;
+}
+.yw-about__photo { transform: rotate(-2deg); }
+.yw-about__text p { margin: 0 0 1em; max-width: 52ch; font-size: clamp(17px, 1.5vw, 20px); line-height: 1.6; }
+
+/* ---------- footer ---------- */
+.yw-footer {
+  background: var(--yw-ink); color: var(--yw-yellow);
+  padding: 16svh 20px 140px; text-align: center;
+}
+.yw-footer a { color: inherit; }
+.yw-big-hello {
+  display: inline-block; text-decoration: none;
+  font-size: clamp(56px, 12vw, 180px); font-weight: 850; font-style: italic;
+  letter-spacing: -0.05em; line-height: 0.95; padding: 0 0.08em 0.06em;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 6px no-repeat;
+  transition: background-size 0.55s var(--yw-ease);
+}
+.yw-big-hello:hover { background-size: 100% 6px; }
+.yw-footer__email { margin: 22px 0 0; font-family: var(--yw-mono); font-size: 15px; }
+.yw-footer__row { display: flex; justify-content: center; gap: 28px; margin-top: 48px; font-size: 14px; }
+
+/* ---------- small screens ---------- */
+@media (max-width: 720px) {
+  .yw-corner--tr { top: 10px; right: 10px; }
+  .yw-monogram { width: 44px; height: 44px; }
+  .yw-nav ul { display: flex; gap: 12px; }
+  .yw-nav a { font-size: 14px; }
+  .yw-hello { padding: 10px 14px; font-size: 14px; }
+  .yw-pieces__board { height: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .yw-piece { position: relative; left: auto; top: auto; width: auto; }
+  .yw-about { grid-template-columns: 1fr; }
+  .yw-about__photo { max-width: 340px; }
+}
+@media (max-width: 420px) {
+  .yw-nav { display: none; }
+}
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .yw-intro { height: auto; }
+  .yw-intro__stage { position: relative; }
+  .yw-intro__camwrap, .yw-intro__copy { transform: none; }
+  .yw-flash, .yw-intro__wash { display: none; }
+  .yw-intro__stage { height: auto; min-height: 100vh; min-height: 100dvh; }
+  .yw-body *, .yw-body *::before { transition: none !important; }
+}
+
+/* =====================================================================
+   Improvements: captions, open buttons, load + rise motion, progress
+   ring, full-screen viewer
+   ===================================================================== */
+
+/* captions: counter, title, place */
+.yw-entry figcaption .yw-count { margin: 0 0 6px; font-size: 11px; letter-spacing: 0.08em; }
+.yw-entry figcaption .yw-cap-title { margin: 0; font-family: var(--yw-sans); font-size: 16px; font-weight: 500; }
+
+/* every photo is a button that opens the viewer */
+.yw-open {
+  display: block; width: 100%; padding: 0; margin: 0; border: 0; background: none;
+  color: inherit; font: inherit; text-align: inherit; cursor: zoom-in;
+}
+.yw-piece .yw-open .yw-photo,
+.yw-piece .yw-open .yw-slot { box-shadow: 0 22px 44px -20px rgba(20, 20, 20, 0.6); }
+.yw-set__row .yw-open { width: auto; }
+
+/* real photos sharpen as they load (blur to sharp, like the dark-tile reference) */
+.yw-photo { transition: filter 0.7s var(--yw-ease), transform 0.7s var(--yw-ease); }
+.yw-photo.is-loading { filter: blur(18px) saturate(0.6); transform: scale(1.02); }
+
+/* items slide up into place as they scroll in. Uses `translate`, so the
+   tilts on the Pieces (which use `transform`) are untouched. Never hidden. */
+.yw-js .yw-rise { transition: translate 0.9s var(--yw-ease); }
+.yw-js .yw-rise:not(.is-in) { translate: 0 56px; }
+.yw-js .yw-piece:nth-child(2n).yw-rise { transition-delay: 0.08s; }
+.yw-js .yw-piece:nth-child(3n).yw-rise { transition-delay: 0.16s; }
+
+/* scroll progress drawn around the lens logo */
+.yw-monogram__track { opacity: 0.3; }
+.yw-monogram__progress {
+  stroke-dasharray: 182.2;
+  stroke-dashoffset: calc(182.2 * (1 - var(--scroll, 0)));
+  transform: rotate(-90deg); transform-origin: 32px 32px;
+}
+
+/* carousel keyboard focus */
+.yw-carousel__track:focus-visible { outline-offset: 4px; }
+
+/* ---------- full-screen viewer ---------- */
+.yw-lb-open, .yw-lb-open body { overflow: hidden; }
+.yw-lb {
+  position: fixed; inset: 0; z-index: 100;
+  display: grid; grid-template-columns: 72px minmax(0, 1fr) 72px; align-items: center;
+  background: rgba(17, 18, 20, 0.96); color: var(--yw-yellow);
+  padding: 64px 12px 24px;
+}
+.yw-lb[hidden] { display: none; }
+.yw-lb__figure {
+  grid-column: 2; margin: 0; min-height: 0; height: 100%;
+  display: grid; grid-template-rows: minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr);
+  justify-items: center; gap: 16px;
+}
+.yw-lb__stage { min-height: 0; height: 100%; width: 100%; display: grid; place-items: center; }
+.yw-lb__stage .yw-photo {
+  width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain;
+}
+.yw-lb__stage .yw-slot {
+  width: min(70vmin, 640px); background: var(--yw-yellow); color: var(--yw-ink);
+}
+.yw-lb__caption { text-align: center; font-size: 16px; font-weight: 500; }
+.yw-lb__caption span { display: block; }
+.yw-lb__count, .yw-lb__detail { font-family: var(--yw-mono); font-size: 12px; margin-top: 4px; }
+.yw-lb__count { margin: 0 0 6px; }
+.yw-lb__close {
+  position: absolute; top: 16px; right: 16px;
+  background: var(--yw-yellow); color: var(--yw-ink); border: 0; border-radius: 999px;
+  font: inherit; font-weight: 600; font-size: 15px; padding: 10px 18px; cursor: pointer;
+  transition: transform 0.25s var(--yw-ease);
+}
+.yw-lb__close:hover { transform: rotate(4deg) scale(1.04); }
+.yw-lb__nav {
+  width: 52px; height: 52px; justify-self: center; border-radius: 50%;
+  border: 1.5px solid var(--yw-yellow); background: none; color: var(--yw-yellow);
+  font-size: 20px; cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease;
+}
+.yw-lb__nav:hover { background: var(--yw-yellow); color: var(--yw-ink); }
+.yw-lb__nav[hidden] { visibility: hidden; display: block; }
+.yw-lb__nav--prev { grid-column: 1; grid-row: 1; }
+.yw-lb__nav--next { grid-column: 3; grid-row: 1; }
+.yw-lb__figure { grid-row: 1; }
+.yw-lb .yw-body :focus-visible, .yw-lb :focus-visible { outline-color: var(--yw-yellow); }
+
+@media (max-width: 720px) {
+  .yw-lb { grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr) auto; padding: 64px 12px 20px; }
+  .yw-lb__figure { grid-column: 1 / -1; grid-row: 1; }
+  .yw-lb__nav--prev { grid-column: 1; grid-row: 2; }
+  .yw-lb__nav--next { grid-column: 2; grid-row: 2; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yw-js .yw-rise:not(.is-in) { translate: none; }
+  .yw-photo.is-loading { filter: none; transform: none; }
+}
+
+/* =====================================================================
+   Motion layer
+   Nothing here hides content on its own: every "from" state is applied by
+   app.js, and only when GSAP has loaded and reduced motion is off.
+   ===================================================================== */
+
+/* word-by-word intro headline */
+.yw-word {
+  display: inline-block; overflow: hidden; vertical-align: bottom;
+  padding-bottom: 0.1em; margin-bottom: -0.1em;
+}
+.yw-word__in { display: inline-block; will-change: transform; }
+.yw-caret {
+  display: inline-block; width: 0.36em; height: 0.075em; margin-left: 0.06em;
+  background: currentColor; vertical-align: baseline;
+  animation: yw-caret-blink 0.9s steps(1) infinite;
+}
+@keyframes yw-caret-blink { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0; } }
+
+/* kinetic headings */
+.yw-ltrs { display: inline-block; }
+.yw-ltr { display: inline-block; will-change: transform; }
+
+/* gallery pin shadow (opacity-only, so the shadow never costs a repaint of the photo) */
+.yw-frame { position: relative; }
+.yw-pin-shadow {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0;
+  box-shadow: 0 34px 54px -18px rgba(20, 20, 20, 0.55), 0 12px 22px -14px rgba(20, 20, 20, 0.4);
+}
+.yw-frame > .yw-open, .yw-frame > .yw-carousel { position: relative; z-index: 1; }
+
+/* draggable pieces: the figure keeps its CSS tilt, the inner layer takes the motion */
+.yw-piece__inner { display: block; will-change: transform; touch-action: pan-y; }
+.yw-piece.is-dragging { z-index: 6; }
+.yw-piece.is-dragging .yw-piece__inner { cursor: grabbing; }
+
+/* series rail */
+/* while the strip is pinned it holds a full screen of wall, so nothing
+   from the sections around it can show through the gaps */
+html.yw-motion .yw-series {
+  min-height: 100svh; display: flex; flex-direction: column; justify-content: center;
+  background: var(--yw-yellow);
+}
+.yw-series__rail {
+  display: flex; gap: clamp(28px, 4vw, 56px); width: max-content;
+  will-change: transform;
+}
+html.yw-motion .yw-series__track { overflow-x: clip; }
+.yw-series__rail .yw-set { will-change: transform; }
+
+@media (prefers-reduced-motion: reduce) {
+  .yw-intro__cam, .yw-intro__camwrap, .yw-intro__glow,
+  .yw-star, .yw-ltr, .yw-word__in, .yw-piece__inner, .yw-series__rail {
+    transform: none !important;
+  }
+  .yw-caret { display: none; }
+}
+
+/* =====================================================================
+   Audit fixes: no text on top of text, on every device
+   ===================================================================== */
+
+/* sections land below the phone top bar when jumped to from the menu */
+.yw-gallery, .yw-pieces, .yw-series, .yw-about, .yw-footer { scroll-margin-top: 72px; }
+
+/* Computers and tablets: the corner chrome always reads, over yellow, black
+   squares, real photos or the flash, by flipping against what is behind it. */
+@media (min-width: 721px) {
+  .yw-corner--tl, .yw-corner--tr, .yw-corner--bl {
+    color: var(--yw-yellow) !important;
+    mix-blend-mode: difference;
+    transition: none;
+  }
+  /* keep left-aligned text clear of the left menu column */
+  .yw-series .yw-h2, .yw-series__track { padding-left: max(124px, 5vw); }
+  .yw-about { padding-left: max(124px, 5vw); }
+}
+
+/* "Say hello" is a solid button everywhere: yellow with an ink edge, so it
+   shows on the yellow wall and on dark areas alike */
+.yw-hello,
+html[data-zone="night"] .yw-hello,
+html:not([data-zone]) .yw-hello {
+  background: var(--yw-yellow); color: var(--yw-ink);
+  box-shadow: inset 0 0 0 1.5px var(--yw-ink);
+}
+
+/* Phones: name and logo move into a solid top bar, so they never sit on
+   content; the section menu moves to the footer. */
+@media (max-width: 720px) {
+  .yw-corner--tl {
+    top: 0; left: 0; right: 0; height: 64px;
+    padding: 10px 16px 0; z-index: 41;
+    background: var(--yw-yellow); color: var(--yw-ink);
+    box-shadow: 0 1px 0 rgba(20, 20, 20, 0.12);
+    transition: background-color 0.35s ease, color 0.35s ease;
+  }
+  html[data-zone="night"] .yw-corner--tl,
+  html:not([data-zone]) .yw-corner--tl {
+    background: var(--yw-night); color: var(--yw-yellow); box-shadow: none;
+  }
+  .yw-corner--tr { top: 9px; right: 12px; z-index: 42; }
+  .yw-mark small { font-size: 12px; margin-bottom: 4px; }
+  .yw-wordmark { font-size: 24px; }
+  .yw-corner--bl { display: none; }
+  .yw-footer { padding-bottom: 110px; }
+}
+
+/* the photo viewer hides the page completely behind it */
+.yw-lb { background: var(--yw-night); }
+
+/* footer: section links (the phone menu lives here) */
+.yw-footer__nav ul {
+  list-style: none; margin: 40px 0 0; padding: 0;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 24px;
+}
+.yw-footer__nav a {
+  display: inline-flex; align-items: center; min-height: 44px;
+  font-size: 16px; font-weight: 500; text-decoration: none;
+}
+.yw-footer__nav a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* colour audit fixes */
+/* focus rings: cobalt only reads on yellow, so dark areas get a yellow ring */
+.yw-intro :focus-visible,
+.yw-footer :focus-visible,
+.yw-lb :focus-visible,
+.yw-slot :focus-visible,
+.yw-open:focus-visible,
+.yw-dot:focus-visible,
+html[data-zone="night"] .yw-corner :focus-visible { outline-color: var(--yw-yellow); }
+.yw-open:focus-visible { outline-offset: 4px; box-shadow: 0 0 0 4px var(--yw-cobalt); }
+/* the unfilled part of the scroll ring was too faint to see */
+.yw-monogram__track { opacity: 0.5; }
+/* softer camera halo: a hint of warm light, never a muddy olive ring */
+.yw-intro__glow {
+  background: radial-gradient(circle, rgba(244, 236, 42, 0.14) 0%, rgba(244, 236, 42, 0.05) 35%, rgba(244, 236, 42, 0) 55%);
+}
+
+
+/* =====================================================================
+   Device audit fixes: phones, iPads, computers
+   ===================================================================== */
+
+/* photo viewer: the photo always fits the screen, caption always visible */
+.yw-lb__stage { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; touch-action: pan-y; }
+.yw-lb__stage .yw-photo { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
+.yw-lb__stage .yw-slot { width: auto; height: min(100%, 640px); max-width: 100%; aspect-ratio: 1; }
+.yw-lb__close { min-height: 44px; min-width: 64px; }
+.yw-lb__nav { width: 52px; height: 52px; }
+
+/* small text never under 12px */
+.yw-entry figcaption .yw-count, .yw-slot__note { font-size: 12px; }
+
+/* carousel dots: 44px tap area, same small dot */
+.yw-dot { width: 44px; height: 44px; margin: -11px; }
+.yw-dots { gap: 0; bottom: 6px; }
+
+/* pieces: horizontal drag moves a piece, vertical scroll and pinch-zoom still work */
+.yw-piece__inner { touch-action: pan-y pinch-zoom; }
+
+/* bigger series squares on tall tablets so the pinned screen isn't mostly empty */
+.yw-set__row .yw-slot, .yw-set__row .yw-photo { width: clamp(150px, min(18vw, 24svh), 320px); }
+
+/* touch screens: every tap target at least 44px */
+@media (pointer: coarse) {
+  .yw-hello { min-height: 44px; padding: 12px 18px; }
+  .yw-nav a { padding: 10px 0; }
+  .yw-nav ul { gap: 0; }
+  .yw-footer__row a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; }
+  .yw-monogram-link { padding: 2px; }
+}
+/* landscape phones: no room for the side menu (it's in the footer) */
+@media (max-height: 500px) and (pointer: coarse) {
+  .yw-corner--bl { display: none; }
+  .yw-intro__stage { padding-top: 64px; padding-bottom: 72px; }
+}
+
+/* photo sets: the slot label sits at the top so it never meets the dots */
+.yw-carousel .yw-slot__note { bottom: auto; top: 10px; }
+/* footer links and copyright line up on one baseline */
+.yw-footer__row { align-items: center; flex-wrap: wrap; }
+
+
+/* verification fixes */
+/* smooth scrolling is done in JS while motion is on: CSS smooth-scroll makes
+   ScrollTrigger measure pins from the wrong place */
+html.yw-motion { scroll-behavior: auto; }
+/* tablets and computers: the page ends on a full footer, so the corner
+   chrome never rests on the About text */
+@media (min-width: 721px) {
+  .yw-footer { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+  .yw-about__text { padding-right: 72px; }
+}
+/* carousel dots: 44px tall tap areas that don't overlap each other */
+.yw-dot { width: 34px; height: 44px; margin: 0; }
+.yw-dots { gap: 0; bottom: 0; }
+@media (pointer: coarse) {
+  .yw-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0; }
+  .yw-mark { min-height: 44px; }
+}
+
+
+/* =====================================================================
+   v4: Apple-style scroll film, step lines, progress, marquee
+   ===================================================================== */
+
+/* the film sits exactly over the camera photo: the photo is a crop of the
+   film's first frame, so these offsets line the two up pixel for pixel */
+.yw-intro__film {
+  position: absolute; z-index: 1; pointer-events: none;
+  left: -11.33%; top: -9.64%; width: 119.63%; height: 121.83%;
+  object-fit: fill; opacity: 0; transition: opacity 0.35s ease;
+  background: transparent;
+  /* feather the square edges into the dark stage */
+  -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 72%, transparent 100%);
+}
+.yw-film-on .yw-intro__film { opacity: 1; }
+.yw-film-on .yw-intro__bulb { opacity: calc((0.25 + var(--charge, 0) * 0.75) * var(--bulbfade, 1)); }
+/* the film carries the push-in now, so the wrapper stays still */
+.yw-film-on .yw-intro__camwrap { transform: none; }
+
+/* copy area: the lead (headline) and the step lines share one slot and
+   never show at the same time */
+.yw-intro__copy { display: grid; }
+.yw-intro__lead, .yw-intro__steps { grid-area: 1 / 1; }
+.yw-intro__lead {
+  opacity: calc(1 - var(--lead, 0));
+  transform: translateY(calc(var(--lead, 0) * -28px));
+}
+.yw-intro__steps { position: relative; align-self: center; pointer-events: none; }
+.yw-step {
+  position: absolute; left: 0; right: 0; top: 50%;
+  margin: 0; text-align: center; color: var(--yw-yellow);
+  font-size: clamp(34px, min(8vw, 7vh), 76px); font-weight: 800; font-style: italic;
+  letter-spacing: -0.035em; line-height: 1;
+  opacity: 0; transform: translateY(-50%);
+  will-change: opacity, transform;
+}
+
+/* thin progress line at the bottom of the intro */
+.yw-intro__progress {
+  position: absolute; left: 50%; bottom: clamp(40px, 6vh, 60px); z-index: 3;
+  width: min(220px, 40vw); height: 2px; transform: translateX(-50%);
+  background: rgba(244, 236, 42, 0.22); border-radius: 2px; overflow: hidden;
+  opacity: calc(1 - var(--wash, 0));
+}
+.yw-intro__progress span {
+  display: block; height: 100%; background: var(--yw-yellow);
+  transform-origin: left center; transform: scaleX(var(--film, 0));
+}
+
+/* less empty yellow after the flash: the gallery starts right away */
+.yw-gallery { padding-top: 6svh; }
+
+/* marquee band: moves with your scroll, leans with scroll speed */
+.yw-marquee {
+  overflow: hidden; padding: 4svh 0; border-block: 2px solid var(--yw-ink);
+  margin: 4svh 0 0;
+}
+.yw-marquee__lean { transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); will-change: transform; }
+.yw-marquee__track {
+  display: flex; width: max-content; white-space: nowrap; will-change: transform;
+  transform: translate3d(var(--mx, 0px), 0, 0);
+}
+.yw-marquee__item {
+  display: inline-flex; align-items: center; gap: 0.5em; padding-right: 0.5em;
+  font-size: clamp(40px, 8vw, 120px); font-weight: 850; font-style: italic;
+  letter-spacing: -0.04em; line-height: 1.05; text-transform: uppercase;
+}
+.yw-marquee__item::after {
+  content: ""; width: 0.42em; height: 0.42em; border-radius: 50%;
+  background: var(--yw-ink); flex: none;
+}
+.yw-marquee__item:nth-child(even) { -webkit-text-stroke: 2px var(--yw-ink); color: transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  .yw-intro__lead { opacity: 1; transform: none; }
+  .yw-intro__steps, .yw-intro__progress, .yw-intro__film { display: none; }
+  .yw-marquee__track { transform: none; }
+}
+
+
+/* v4: the camera is now the film's first frame (a square), so the still and
+   the film line up exactly. Square edges are feathered into the dark stage. */
+.yw-intro__camwrap {
+  aspect-ratio: 1 / 1;
+  width: min(100%, 52vh, 680px);
+  width: min(100cqw, 100cqh, 680px);
+}
+.yw-intro__camimg, .yw-intro__film {
+  -webkit-mask-image: radial-gradient(closest-side, #000 74%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 74%, transparent 100%);
+}
+.yw-intro__camimg { filter: none; object-fit: cover; }
+.yw-intro__film { left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
+.yw-intro__bulb { left: 51%; top: 26%; }
+
+
+/* cellular fixes */
+/* a photo without w/h in content.js still holds a sensible shape while loading */
+.yw-photo--noratio.is-loading { aspect-ratio: 4 / 5; width: 100%; object-fit: cover; background: rgba(17, 18, 20, 0.1); }
+/* viewer: a quiet spinner while a big photo downloads */
+.yw-lb__stage.is-waiting { position: relative; }
+.yw-lb__stage.is-waiting::after {
+  content: ""; position: absolute; left: 50%; top: 50%;
+  width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%;
+  border: 2px solid rgba(244, 236, 42, 0.25); border-top-color: var(--yw-yellow);
+  animation: yw-spin 0.9s linear infinite;
+}
+@keyframes yw-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .yw-lb__stage.is-waiting::after { animation: none; } }
+
+
+/* motion audit fixes */
+/* the bloom stays white/cream to its edge: no olive ring */
+.yw-flash {
+  background: radial-gradient(
+    circle at var(--fx, 50%) var(--fy, 30%),
+    #ffffff 0,
+    #fffef6 calc(var(--r) * 0.55),
+    #fffbe8 calc(var(--r) * 0.9),
+    rgba(255, 253, 240, 0) var(--r)
+  );
+  opacity: min(1, calc(var(--flash, 0) * 2.5));
+}
+/* the gallery starts right after the wall turns yellow */
+.yw-gallery { padding-top: 2svh; }
+/* progress line never touches the Say hello button on small phones */
+.yw-intro__progress { width: min(220px, 40vw, calc(100vw - 260px)); }
+/* the Series heading clears the corner name (landscape phones, tablets) */
+@media (min-width: 721px) { .yw-series { padding-top: max(8svh, 88px); } }
+
+/* the bloom is always full strength and grows outward (never a grey half-fade) */
+.yw-flash { opacity: min(1, calc(var(--flash, 0) * 40)); }
+
+.yw-flash { --r: calc(var(--fr, var(--flash, 0)) * 175vmax); }
