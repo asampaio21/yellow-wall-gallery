@@ -50,10 +50,10 @@ window.SITE = {
       ],
     },
     {
-      title: "Clock and flag",
+      title: "The Balmoral clock tower",
       detail: "Edinburgh, Scotland · 10 April 2026",
       photos: [
-        { src: "photos/1200/photo-04.jpg", src2x: "photos/2400/photo-04.jpg", full: "photos/full/photo-04.jpg", sw: 800, lw: 1601, fw: 2733, w: 1601, h: 2400, place: "Edinburgh, Scotland", date: "10 April 2026", alt: "Ornate clock tower under a blue sky" },
+        { src: "photos/1200/photo-04.jpg", src2x: "photos/2400/photo-04.jpg", full: "photos/full/photo-04.jpg", sw: 800, lw: 1601, fw: 2733, w: 1601, h: 2400, place: "The Balmoral, Edinburgh", date: "10 April 2026", alt: "The Balmoral Hotel clock tower under a blue sky" },
         { src: "photos/1200/photo-22.jpg", src2x: "photos/2400/photo-22.jpg", full: "photos/full/photo-22.jpg", sw: 800, lw: 1601, fw: 3288, w: 1601, h: 2400, place: "Edinburgh, Scotland", date: "10 April 2026", alt: "Blue and white flag outside a stone building" }
       ],
     },
