@@ -87,9 +87,9 @@ window.SITE = {
     },
     {
       title: "Black cab",
-      detail: "Mount Street, London · 4 October 2026",
+      detail: "Davies Street, London · 4 October 2026",
       photos: [
-        { src: "photos/1200/photo-26.jpg", src2x: "photos/2400/photo-26.jpg", full: "photos/full/photo-26.jpg", sw: 800, lw: 1601, fw: 3288, w: 1601, h: 2400, place: "Mount Street, London", date: "4 October 2026", alt: "Black taxi on a sunny city street" }
+        { src: "photos/1200/photo-26.jpg", src2x: "photos/2400/photo-26.jpg", full: "photos/full/photo-26.jpg", sw: 800, lw: 1601, fw: 3288, w: 1601, h: 2400, place: "Davies Street, London", date: "4 October 2026", alt: "Black taxi on a sunny city street" }
       ],
     },
   ],
