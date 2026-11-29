@@ -887,3 +887,16 @@ html.yw-motion { scroll-behavior: auto; }
    (which has its own big one) */
 .yw-corner--br { transition: transform 0.35s cubic-bezier(.2,.7,.2,1), opacity 0.25s ease; }
 .yw-nav-away .yw-corner--br { transform: translateY(140%); opacity: 0; pointer-events: none; }
+
+/* iPhone: animated heading letters were clipped at the top (Safari crops each
+   moving letter to its tight 0.9 line box). Give every letter room around the
+   ink, and only promote it to its own layer while it actually moves. */
+.yw-ltr { padding: 0.16em 0.05em 0.1em; margin: -0.16em -0.05em -0.1em; will-change: auto; }
+.yw-h2 { padding-top: 0.08em; }
+/* marquee: the outlined words showed the font's inner overlap lines on
+   phones; alternate heavy and light solid words instead */
+.yw-marquee__item:nth-child(even) {
+  -webkit-text-stroke: 0; color: var(--yw-ink);
+  font-weight: 300; letter-spacing: -0.02em;
+}
+.yw-word { padding-top: 0.12em; margin-top: -0.12em; }

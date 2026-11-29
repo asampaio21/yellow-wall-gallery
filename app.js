@@ -675,6 +675,7 @@
      then styles are WRITTEN, so scrolling never forces extra layout work. */
   var raf = 0;
   var hasScrolled = false;
+  var pv = -1, pvTime = 0;
   var STEP_WINDOWS = [[0.12, 0.24], [0.27, 0.39], [0.42, 0.54]];
   var camwrapEl = intro.querySelector(".yw-intro__camwrap");
   var monoEls = document.querySelectorAll(".yw-monogram");
@@ -702,7 +703,22 @@
     var introVisible = r.bottom > 0;
     var sr = introVisible && !reduce ? stageEl.getBoundingClientRect() : null;
     var cr = introVisible && !reduce ? camwrapEl.getBoundingClientRect() : null;
-    var p = clamp01(-r.top / Math.max(1, r.height - vh));
+    var pReal = clamp01(-r.top / Math.max(1, r.height - vh));
+    // The intro plays at a readable speed even when the page is flicked: what
+    // you see follows the scroll, but can't run faster than a set pace, so
+    // "Frame it. Hold still. Flash." always get their moment.
+    var now = performance.now();
+    var dt = Math.min(0.1, (now - (pvTime || now)) / 1000);
+    pvTime = now;
+    if (reduce || !introVisible || pv < 0) pv = pReal;
+    else {
+      var inSteps = pv > 0.08 && pv < 0.58;
+      var maxUp = (inSteps ? 0.2 : 0.45) * dt;
+      var maxDown = 0.9 * dt;
+      pv = pReal > pv ? Math.min(pReal, pv + maxUp) : Math.max(pReal, pv - maxDown);
+    }
+    var p = pv;
+    if (Math.abs(pv - pReal) > 0.0005) schedule(); // keep catching up
 
     /* ---- writes ---- */
     // left the intro before the film arrived: stop spending the visitor's data
@@ -996,6 +1012,7 @@
       }
       heading.appendChild(wrap);
       gsap.set(letters, {
+        willChange: "transform",
         yPercent: -135,
         opacity: 0,
         rotation: function (i2, target) {
@@ -1014,7 +1031,7 @@
             duration: 0.85,
             ease: "back.out(1.6)",
             stagger: 0.035,
-            clearProps: "transform",
+            clearProps: "transform,willChange",
           });
         },
       });
