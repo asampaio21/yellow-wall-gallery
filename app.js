@@ -724,7 +724,11 @@
     window.addEventListener("touchmove", function (e) {
       if (played) return;
       if (playing) return block(e);
-      if (startY - e.touches[0].clientY > 6) intent(e);
+      if (window.scrollY > 40) { played = true; return; }
+      // iPhone: the very first move of the finger must be held, or Safari
+      // commits to a normal scroll and the intro gets dragged by hand
+      if (e.cancelable) e.preventDefault();
+      if (startY - e.touches[0].clientY > 6) play();
     }, { passive: false });
     // came back to a page that was already scrolled: no autoplay
     window.addEventListener("load", function () { if (window.scrollY > 40) played = true; });
