@@ -802,14 +802,88 @@ html.yw-motion { scroll-behavior: auto; }
   -webkit-user-drag: none; user-select: none; -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
-/* a faint name mark in the full-screen viewer */
-.yw-lb__stage { position: relative; }
-.yw-lb__stage::before {
-  content: attr(data-mark); position: absolute; right: 14px; bottom: 12px; z-index: 2;
-  font: 600 13px/1 var(--yw-sans); letter-spacing: 0.04em; color: rgba(244, 236, 42, 0.6);
-  pointer-events: none;
-}
+/* the name mark sits with the caption in the viewer */
+.yw-lb__mark { font: 400 11px/1 var(--yw-mono); letter-spacing: 0.04em; margin-top: 8px; opacity: 0.55; }
+/* carousel dots stay visible on white sky */
+.yw-dot::before { box-shadow: 0 0 0 1.5px rgba(20, 20, 20, 0.7); }
 /* printing the page leaves the photos out */
 @media print {
   .yw-photo, .yw-intro__camimg, .yw-intro__film, .yw-lb { visibility: hidden !important; }
 }
+
+/* =====================================================================
+   Review round 3
+   ===================================================================== */
+/* phones: the section menu is a solid pill at the bottom; the footer keeps
+   the big "Say hello", so the floating one goes (it covered the About text) */
+@media (max-width: 720px) {
+  .yw-corner--br { display: none; }
+  .yw-corner--bl.yw-nav {
+    display: block; left: 50%; right: auto; bottom: max(12px, env(safe-area-inset-bottom));
+    transform: translateX(-50%); z-index: 40;
+    mix-blend-mode: normal;
+  }
+  .yw-nav ul {
+    display: flex; gap: 0; padding: 0 6px;
+    background: var(--yw-yellow); color: var(--yw-ink);
+    border-radius: 999px; box-shadow: inset 0 0 0 1.5px var(--yw-ink), 0 6px 18px rgba(20, 20, 20, 0.18);
+  }
+  .yw-nav a {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 11px;
+    font-size: 14px; color: var(--yw-ink) !important;
+  }
+  .yw-nav a:hover { transform: none; }
+  /* the viewer covers everything, menu included */
+  .yw-lb-open .yw-nav { display: none; }
+}
+@media (max-width: 720px) and (max-height: 500px) {
+  .yw-corner--bl.yw-nav { display: none; }
+}
+
+/* captions and the About text break into tidy lines (no lone "2026") */
+.yw-cap-detail, .yw-entry figcaption, .yw-lb__caption { text-wrap: balance; }
+.yw-about__text p { text-wrap: pretty; }
+/* carousel photos: the focus ring sits inside, so the scroll box can't clip it */
+.yw-carousel .yw-open:focus-visible { outline-offset: -4px; box-shadow: inset 0 0 0 4px var(--yw-cobalt); }
+/* dot focus ring: round, on the dot itself */
+.yw-dot:focus-visible { outline: none; }
+.yw-dot:focus-visible::before { outline: 2px solid var(--yw-yellow); outline-offset: 3px; border-radius: 50%; }
+/* the tilted wordmark gets room inside its focus ring */
+.yw-mark:focus-visible { outline-offset: 6px; }
+/* tablets: About stacks so the text gets a proper line length */
+@media (min-width: 721px) and (max-width: 900px) {
+  .yw-about { grid-template-columns: 1fr; }
+  .yw-about__text { padding-right: 130px; }
+  .yw-about__photo { max-width: 420px; }
+}
+/* phone viewer: a little air between the caption and the arrows */
+@media (max-width: 720px) { .yw-lb { row-gap: 12px; } }
+/* footer links: one quiet style, underline on hover for all */
+.yw-footer__row a, .yw-footer__nav a, .yw-footer__mail { color: inherit; text-decoration: none; }
+.yw-footer__row a:hover, .yw-footer__mail:hover { text-decoration: underline; text-underline-offset: 4px; }
+/* footer menu on small phones: "Back to top" doesn't sit alone */
+@media (max-width: 420px) {
+  .yw-footer__nav ul { gap: 4px 18px; }
+  .yw-footer__nav li:last-child { flex-basis: 100%; text-align: center; }
+}
+/* phones: the pieces keep clear of the screen edge */
+@media (max-width: 720px) { .yw-pieces__board { padding-inline: 10px; } }
+/* one ink for the dark areas: the footer matches the bar, intro and viewer */
+.yw-footer { background: var(--yw-night); }
+/* series and About photos answer the mouse like the gallery does */
+@media (hover: hover) {
+  .yw-set .yw-open .yw-photo, .yw-about__photo .yw-photo { transition: transform 0.35s cubic-bezier(.2,.7,.2,1); }
+  .yw-set .yw-open:hover .yw-photo, .yw-about__photo .yw-open:hover .yw-photo { transform: scale(1.02); }
+}
+@media (max-width: 720px) {
+  .yw-corner--bl.yw-nav { transition: transform 0.35s cubic-bezier(.2,.7,.2,1), opacity 0.25s ease; }
+  .yw-nav-away .yw-corner--bl.yw-nav { transform: translate(-50%, 140%); opacity: 0; pointer-events: none; }
+}
+@media (max-width: 720px) and (prefers-reduced-motion: reduce) {
+  .yw-corner--bl.yw-nav { transition: opacity 0.2s ease; }
+}
+
+/* "Say hello" also steps aside while reading downwards, and in the footer
+   (which has its own big one) */
+.yw-corner--br { transition: transform 0.35s cubic-bezier(.2,.7,.2,1), opacity 0.25s ease; }
+.yw-nav-away .yw-corner--br { transform: translateY(140%); opacity: 0; pointer-events: none; }

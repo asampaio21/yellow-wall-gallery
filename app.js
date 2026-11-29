@@ -51,10 +51,13 @@
       img.addEventListener("load", done);
       img.addEventListener("error", done);
       // Responsive sizes: the browser picks the sharpest copy this screen needs.
-      // 1200px for phones and the page column, 2400px for big/high-res screens,
+      // 1200px JPEG, 1800px WebP for phones, 2400px for big/high-res screens,
       // and the untouched original in the full-screen viewer.
       var srcset = [];
       if (photo.sw) srcset.push(photo.src + " " + photo.sw + "w");
+      // a light 1800px WebP in between: sharp on phones without the 2400px weight
+      if (photo.sw && photo.src.indexOf("/1200/") > -1)
+        srcset.push(photo.src.replace("/1200/", "/1800/").replace(/\.jpe?g$/i, ".webp") + " " + Math.round(photo.sw * 1.5) + "w");
       if (photo.src2x && photo.lw) srcset.push(photo.src2x + " " + photo.lw + "w");
       if (opts && opts.full && photo.full && photo.fw) srcset.push(photo.full + " " + photo.fw + "w");
       if (srcset.length) {
@@ -83,7 +86,7 @@
     var index = addToGroup(groupName, { photo: photo, note: note, caption: caption });
     var btn = el("button", "yw-open");
     btn.type = "button";
-    btn.setAttribute("aria-label", "Open " + (photo.src ? photo.alt : note) + " full screen");
+    btn.setAttribute("aria-label", "View photo: " + (photo.src ? photo.alt : note));
     // smaller display sizes for the collage and the sideways strip
     var sizes = /^series/.test(groupName)
       ? "(max-width: 720px) 45vw, 320px"
@@ -191,7 +194,13 @@
   document.querySelectorAll("[data-mailto]").forEach(function (n) {
     n.href = "mailto:" + site.email;
   });
-  document.querySelector("[data-email]").textContent = site.email;
+  (function () {
+    var holder = document.querySelector("[data-email]");
+    var link = el("a", "yw-footer__mail", site.email);
+    link.href = "mailto:" + site.email;
+    holder.textContent = "";
+    holder.appendChild(link);
+  })();
   document.querySelector("[data-instagram]").href = site.instagram;
   document.querySelector("[data-year]").textContent = site.year;
 
@@ -258,7 +267,7 @@
   /* ---------- about ---------- */
   document
     .querySelector(".yw-about__photo")
-    .appendChild(openable(site.aboutPhoto, "Your portrait", { title: site.owner, detail: "About" }, "about"));
+    .appendChild(openable(site.aboutPhoto, "Portrait of " + site.owner, { title: site.owner, detail: "Rio de Janeiro, Brazil" }, "about"));
   var aboutText = document.querySelector(".yw-about__text");
   site.about.forEach(function (line) {
     aboutText.appendChild(el("p", null, line));
@@ -267,7 +276,7 @@
   /* ---------- lightbox ---------- */
   var lb = document.querySelector(".yw-lb");
   var lbStage = lb.querySelector(".yw-lb__stage");
-  lbStage.setAttribute("data-mark", "© " + site.owner);
+  lb.querySelector(".yw-lb__mark").textContent = "© " + site.owner;
   (function () {
     var sx = 0, sy = 0, tracking = false;
     lbStage.addEventListener("pointerdown", function (e) {
@@ -309,7 +318,12 @@
     var items = groups[lbGroup];
     var item = items[lbIndex];
     lbStage.textContent = "";
-    var shown = photoOrSlot(item.photo, item.note, { eager: true, full: true, sizes: "100vw" });
+    // load the size the screen can actually show (the original on big screens)
+    var ar = item.photo && item.photo.w && item.photo.h ? item.photo.w / item.photo.h : 1;
+    var sizes =
+      "(max-width: 720px) min(calc(100vw - 24px), calc((100svh - 200px) * " + ar.toFixed(3) + ")), " +
+      "min(calc(100vw - 168px), calc((100vh - 160px) * " + ar.toFixed(3) + "))";
+    var shown = photoOrSlot(item.photo, item.note, { eager: true, full: true, sizes: sizes });
     lbStage.classList.toggle("is-waiting", shown.tagName === "IMG" && !shown.complete);
     if (shown.tagName === "IMG")
       shown.addEventListener("load", function () { lbStage.classList.remove("is-waiting"); }, { once: true });
@@ -318,8 +332,17 @@
     // each photo's own place and date when known, otherwise the entry's caption
     var ph = item.photo;
     lbDetail.textContent = ph.place || ph.date ? [ph.place, ph.date].filter(Boolean).join(" · ") : item.caption.detail;
-    lbCount.textContent = items.length > 1 ? lbIndex + 1 + " / " + items.length : "";
+    lbCount.textContent = items.length > 1 ? pad(lbIndex + 1) + " / " + pad(items.length) : "";
     lbPrev.hidden = lbNext.hidden = items.length < 2;
+    lbCount.hidden = items.length < 2;
+  }
+
+  function setBehindInert(on) {
+    document.querySelectorAll(".yw-main, .yw-footer, .yw-corner, .yw-marquee").forEach(function (n) {
+      n.inert = on;
+      if (on) n.setAttribute("aria-hidden", "true");
+      else n.removeAttribute("aria-hidden");
+    });
   }
 
   function stopLbAnim() {
@@ -337,6 +360,15 @@
 
   function openLightbox(groupName, index, from) {
     stopLbAnim();
+    // a close animation may have been cut short: put the old thumbnail back
+    var prevSrc = sourceVisual(lbReturn);
+    if (prevSrc) prevSrc.style.visibility = "";
+    resetLbChrome();
+    // the page behind is out of reach while the viewer is open
+    setBehindInert(true);
+    lb.style.pointerEvents = "";
+    if (ring) ring.classList.remove("is-view", "is-link");
+    if (dot) dot.classList.remove("is-hidden");
     lbGroup = groupName;
     lbIndex = index;
     lbReturn = from;
@@ -379,10 +411,15 @@
 
   function closeLightbox() {
     stopLbAnim();
+    // the page is usable again straight away (a quick re-click must work)
+    setBehindInert(false);
+    lb.style.pointerEvents = "none"; // clicks pass through the fading viewer
     var media = stageMedia();
     var src = sourceVisual(lbReturn);
     var finish = function () {
+      setBehindInert(false);
       lb.hidden = true;
+      lb.style.pointerEvents = "";
       root.classList.remove("yw-lb-open");
       if (src) src.style.visibility = "";
       resetLbChrome();
@@ -393,7 +430,7 @@
       var target = media.getBoundingClientRect();
       var start = src ? src.getBoundingClientRect() : null;
       var onScreen = start && start.width && start.bottom > 0 && start.top < window.innerHeight;
-      var tl = gsap.timeline({ onComplete: finish });
+      var tl = (lbAnim = gsap.timeline({ onComplete: function () { lbAnim = null; finish(); } }));
       if (onScreen && target.width && target.height) {
         src.style.visibility = "hidden";
         gsap.set([lbClose, lbPrev, lbNext, lbCaption], { opacity: 0 });
@@ -561,12 +598,13 @@
     touched = true;
     primeFilm();
   }, { passive: true });
+  var filmCtrl = null;
   function loadFilm() {
     var src = pickFilm();
     if (!src || src.indexOf("http") !== 0) return;
     // the visitor has already scrolled past the intro: don't spend their data
     if (intro.getBoundingClientRect().bottom < 0) return;
-    var ctrl = window.AbortController ? new AbortController() : null;
+    var ctrl = (filmCtrl = window.AbortController ? new AbortController() : null);
     // slow connection (also on iPhones, which can't report their speed): give up
     // after 9 s and keep the still camera, which animates with CSS
     var giveUp = setTimeout(function () { if (ctrl) ctrl.abort(); }, 9000);
@@ -577,6 +615,7 @@
       })
       .then(function (blob) {
         clearTimeout(giveUp);
+        filmCtrl = null;
         film.addEventListener(
           "loadeddata",
           function () {
@@ -597,7 +636,7 @@
         film.src = URL.createObjectURL(blob);
         film.load();
       })
-      .catch(function () { clearTimeout(giveUp); });
+      .catch(function () { clearTimeout(giveUp); filmCtrl = null; });
   }
   if (document.readyState === "complete") setTimeout(loadFilm, 300);
   else window.addEventListener("load", function () { setTimeout(loadFilm, 300); });
@@ -666,9 +705,10 @@
     var p = clamp01(-r.top / Math.max(1, r.height - vh));
 
     /* ---- writes ---- */
+    // left the intro before the film arrived: stop spending the visitor's data
+    if (!introVisible && filmCtrl && y > r.height + vh) { filmCtrl.abort(); filmCtrl = null; }
     if (introVisible) {
       intro.style.setProperty("--p", p.toFixed(4));
-      intro.style.setProperty("--pe", (p * p).toFixed(4));
     }
     if (!reduce && introVisible) {
       var lead = clamp01((p - 0.02) / 0.06);
@@ -1200,6 +1240,23 @@
       });
     }
 
+    /* keyboard: tabbing to a photo in the strip scrolls the page so it shows */
+    if (seriesSection && track && seriesRail) {
+      seriesRail.addEventListener("focusin", function (e) {
+        var st = ScrollTrigger.getAll().filter(function (t) { return t.pin === seriesSection; })[0];
+        if (!st) return;
+        var item = e.target.closest(".yw-open") || e.target;
+        var max = travel();
+        if (!max) return;
+        var cs = window.getComputedStyle(track);
+        var visible = track.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+        // the photo's left edge inside the strip, then centre it on screen
+        var left = item.getBoundingClientRect().left - seriesRail.getBoundingClientRect().left;
+        var want = clamp(0, max, left - visible / 2 + item.offsetWidth / 2);
+        window.scrollTo(0, st.start + (want / max) * (st.end - st.start));
+      });
+    }
+
     /* about: a quiet fade-up, in keeping with the wall */
     gsap.from(".yw-about__photo", {
       y: 46,
@@ -1280,4 +1337,26 @@
         });
     }, 4000);
   }
+})();
+
+/* phones: the bottom menu slides away while reading downwards and comes back
+   when scrolling up, so it never sits on top of text for long */
+(function () {
+  var nav = document.querySelector(".yw-corner--bl.yw-nav");
+  var footer = document.querySelector(".yw-footer");
+  if (!nav || !footer) return;
+  var lastY = window.scrollY, ticking = false;
+  function check() {
+    ticking = false;
+    var y = window.scrollY;
+    var dy = y - lastY;
+    var inFooter = footer.getBoundingClientRect().top < window.innerHeight * 0.85;
+    if (Math.abs(dy) > 6 || inFooter) {
+      document.documentElement.classList.toggle("yw-nav-away", (dy > 0 && y > 200) || inFooter);
+      lastY = y;
+    }
+  }
+  window.addEventListener("scroll", function () {
+    if (!ticking) { ticking = true; requestAnimationFrame(check); }
+  }, { passive: true });
 })();
