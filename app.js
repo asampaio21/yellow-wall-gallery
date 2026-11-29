@@ -638,6 +638,98 @@
       })
       .catch(function () { clearTimeout(giveUp); filmCtrl = null; });
   }
+  /* ---------- one scroll plays the whole intro ----------
+     The first scroll (wheel, swipe or key) starts the camera on its own:
+     Frame it → Hold still → Flash, at a pace you can read, then the page
+     glides down to the first photo. Scrolling is held until it lands, so the
+     intro can't be skipped or rushed. Afterwards the page scrolls normally
+     (scrolling back up still scrubs the intro by hand). */
+  (function () {
+    if (reduce || !intro) return;
+    var played = false, playing = false;
+    // time (s) -> intro progress. It lingers on each line while it's fully shown.
+    var KEYS = [[0, 0], [1.2, 0.18], [2.8, 0.33], [4.4, 0.48], [6.4, 0.86], [7.3, 1]];
+    var GLIDE = 1.2; // seconds from the end of the intro to the clock tower
+    function ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+    function progressAt(t) {
+      for (var i = 1; i < KEYS.length; i++) {
+        if (t <= KEYS[i][0]) {
+          var a = KEYS[i - 1], b = KEYS[i];
+          return a[1] + (b[1] - a[1]) * ease((t - a[0]) / (b[0] - a[0]));
+        }
+      }
+      return 1;
+    }
+    function introEnd() {
+      return intro.offsetTop + intro.offsetHeight - window.innerHeight;
+    }
+    function firstPhotoY() {
+      var first = document.querySelector(".yw-gallery .yw-entry");
+      if (!first) return introEnd() + window.innerHeight * 0.6;
+      var r = first.getBoundingClientRect();
+      // centre the photo and its caption (below the top bar on phones)
+      var topGap = window.innerWidth <= 720 ? 72 : 16;
+      var y = r.top + window.scrollY - Math.max(topGap, (window.innerHeight - r.height) / 2);
+      return Math.max(introEnd() + 1, y);
+    }
+    var KEYS_DOWN = { ArrowDown: 1, PageDown: 1, " ": 1, Spacebar: 1, End: 1 };
+    function block(e) {
+      if (!playing) return;
+      if (e.type === "keydown" && !KEYS_DOWN[e.key] && e.key !== "ArrowUp" && e.key !== "PageUp" && e.key !== "Home") return;
+      if (e.cancelable) e.preventDefault();
+    }
+    function play() {
+      if (played || playing) return;
+      playing = true;
+      root.classList.add("yw-autoplay");
+      var end = introEnd();
+      var t0 = performance.now();
+      var glideFrom = null, glideTo = 0, g0 = 0;
+      (function frame(now) {
+        var t = (now - t0) / 1000;
+        if (t < KEYS[KEYS.length - 1][0]) {
+          window.scrollTo(0, intro.offsetTop + progressAt(t) * (end - intro.offsetTop));
+          requestAnimationFrame(frame);
+          return;
+        }
+        if (glideFrom === null) {
+          glideFrom = window.scrollY;
+          glideTo = firstPhotoY();
+          g0 = now;
+        }
+        var k = Math.min(1, (now - g0) / 1000 / GLIDE);
+        window.scrollTo(0, glideFrom + (glideTo - glideFrom) * ease(k));
+        if (k < 1) requestAnimationFrame(frame);
+        else {
+          playing = false;
+          played = true;
+          root.classList.remove("yw-autoplay");
+        }
+      })(t0);
+    }
+    function intent(e) {
+      if (played) return;
+      if (playing) return block(e);
+      // only from the top of the page, and only for a downward move
+      if (window.scrollY > 40) { played = true; return; }
+      if (e.type === "wheel" && e.deltaY <= 0) return;
+      if (e.type === "keydown" && !KEYS_DOWN[e.key]) return;
+      if (e.cancelable) e.preventDefault();
+      play();
+    }
+    var startY = 0;
+    window.addEventListener("wheel", intent, { passive: false });
+    window.addEventListener("keydown", intent);
+    window.addEventListener("touchstart", function (e) { startY = e.touches[0].clientY; }, { passive: true });
+    window.addEventListener("touchmove", function (e) {
+      if (played) return;
+      if (playing) return block(e);
+      if (startY - e.touches[0].clientY > 6) intent(e);
+    }, { passive: false });
+    // came back to a page that was already scrolled: no autoplay
+    window.addEventListener("load", function () { if (window.scrollY > 40) played = true; });
+  })();
+
   if (document.readyState === "complete") setTimeout(loadFilm, 300);
   else window.addEventListener("load", function () { setTimeout(loadFilm, 300); });
 
@@ -675,7 +767,6 @@
      then styles are WRITTEN, so scrolling never forces extra layout work. */
   var raf = 0;
   var hasScrolled = false;
-  var pv = -1, pvTime = 0;
   var STEP_WINDOWS = [[0.12, 0.24], [0.27, 0.39], [0.42, 0.54]];
   var camwrapEl = intro.querySelector(".yw-intro__camwrap");
   var monoEls = document.querySelectorAll(".yw-monogram");
@@ -704,21 +795,7 @@
     var sr = introVisible && !reduce ? stageEl.getBoundingClientRect() : null;
     var cr = introVisible && !reduce ? camwrapEl.getBoundingClientRect() : null;
     var pReal = clamp01(-r.top / Math.max(1, r.height - vh));
-    // The intro plays at a readable speed even when the page is flicked: what
-    // you see follows the scroll, but can't run faster than a set pace, so
-    // "Frame it. Hold still. Flash." always get their moment.
-    var now = performance.now();
-    var dt = Math.min(0.1, (now - (pvTime || now)) / 1000);
-    pvTime = now;
-    if (reduce || !introVisible || pv < 0) pv = pReal;
-    else {
-      var inSteps = pv > 0.08 && pv < 0.58;
-      var maxUp = (inSteps ? 0.2 : 0.45) * dt;
-      var maxDown = 0.9 * dt;
-      pv = pReal > pv ? Math.min(pReal, pv + maxUp) : Math.max(pReal, pv - maxDown);
-    }
-    var p = pv;
-    if (Math.abs(pv - pReal) > 0.0005) schedule(); // keep catching up
+    var p = pReal;
 
     /* ---- writes ---- */
     // left the intro before the film arrived: stop spending the visitor's data
