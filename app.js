@@ -648,14 +648,19 @@
     if (reduce || !intro) return;
     var played = false, playing = false;
     // time (s) -> intro progress. It lingers on each line while it's fully shown.
-    var KEYS = [[0, 0], [1.2, 0.18], [2.8, 0.33], [4.4, 0.48], [6.4, 0.86], [7.3, 1]];
-    var GLIDE = 1.2; // seconds from the end of the intro to the clock tower
+    var KEYS = [[0, 0], [1.2, 0.18], [2.8, 0.33], [4.4, 0.48], [6.4, 0.86], [7.0, 1]];
+    var GLIDE = 1.0; // seconds from the end of the intro to the clock tower
     function ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+    // the last step speeds up into the glide and the glide slows to a stop,
+    // so the wall never sits still between the flash and the first photo
+    function easeIn(t) { return t * t; }
+    function easeOut(t) { return 1 - (1 - t) * (1 - t) * (1 - t); }
     function progressAt(t) {
       for (var i = 1; i < KEYS.length; i++) {
         if (t <= KEYS[i][0]) {
           var a = KEYS[i - 1], b = KEYS[i];
-          return a[1] + (b[1] - a[1]) * ease((t - a[0]) / (b[0] - a[0]));
+          var f = i === KEYS.length - 1 ? easeIn : ease;
+          return a[1] + (b[1] - a[1]) * f((t - a[0]) / (b[0] - a[0]));
         }
       }
       return 1;
@@ -682,6 +687,11 @@
       if (played || playing) return;
       playing = true;
       root.classList.add("yw-autoplay");
+      // load the first photo now, so it is already there when the glide arrives
+      [].slice.call(document.querySelectorAll(".yw-gallery .yw-entry img"), 0, 2).forEach(function (im) {
+        im.loading = "eager"; im.fetchPriority = "high";
+        var pre = new Image(); if (im.srcset) { pre.sizes = im.sizes; pre.srcset = im.srcset; } pre.src = im.currentSrc || im.src;
+      });
       var end = introEnd();
       var t0 = performance.now();
       var glideFrom = null, glideTo = 0, g0 = 0;
@@ -698,7 +708,7 @@
           g0 = now;
         }
         var k = Math.min(1, (now - g0) / 1000 / GLIDE);
-        window.scrollTo(0, glideFrom + (glideTo - glideFrom) * ease(k));
+        window.scrollTo(0, glideFrom + (glideTo - glideFrom) * easeOut(k));
         if (k < 1) requestAnimationFrame(frame);
         else {
           playing = false;
