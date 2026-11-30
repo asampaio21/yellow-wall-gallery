@@ -1,4 +1,4 @@
-/* PREVIEW ONLY — the voting pieces inside the real site */
+/* Photo of the year: the voting pieces inside the site */
 .yw-poty { background: var(--yw-yellow); color: var(--yw-ink); padding: clamp(72px, 10vw, 140px) clamp(20px, 6vw, 96px); }
 .yw-poty__body { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); align-items: center; margin-top: clamp(28px, 4vw, 48px); }
 .yw-poty__body:has(> .yw-poty__lead) { display: block; }
@@ -25,3 +25,24 @@
 .yw-pick[hidden] { display: none; }
 
 @media (max-width: 720px) { }
+
+/* hero: second button next to "See the photos" */
+.yw-ctas { display: flex; flex-wrap: wrap; gap: 10px; }
+.yw-seeall--vote { background: var(--yw-yellow); color: var(--yw-ink); }
+.yw-seeall--vote:hover { background: transparent; color: var(--yw-yellow); }
+.yw-seeall--vote span { transition: transform .35s ease; }
+.yw-seeall--vote:hover span { transform: rotate(72deg) scale(1.15); }
+
+/* floating "Vote" pill, shown once you are past the intro */
+.yw-votepill { white-space: nowrap; position: fixed; left: 50%; top: 18px; z-index: 45; display: inline-flex; align-items: center; gap: 8px;
+  min-height: 46px; padding: 0 22px; border-radius: 999px; background: var(--yw-ink, #111214); color: var(--yw-yellow);
+  font-weight: 800; font-size: 16px; text-decoration: none; box-shadow: 0 10px 30px rgba(0,0,0,.28), inset 0 0 0 1.5px var(--yw-yellow);
+  transform: translate(-50%, -160%); opacity: 0; pointer-events: none; transition: transform .45s cubic-bezier(.2,.7,.2,1), opacity .25s ease; }
+.yw-votepill.is-on { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
+.yw-votepill:hover { background: var(--yw-yellow); color: var(--yw-ink); }
+.yw-votepill:focus-visible { outline: 3px solid var(--yw-yellow); outline-offset: 3px; }
+.yw-votepill .star { display: inline-block; animation: yw-twinkle 2.4s ease-in-out infinite; }
+@keyframes yw-twinkle { 0%, 70%, 100% { transform: none; } 80% { transform: rotate(72deg) scale(1.25); } }
+@media (max-width: 720px) { .yw-votepill { top: 74px; min-height: 40px; font-size: 14px; padding: 0 16px; } }
+@media (prefers-reduced-motion: reduce) { .yw-votepill { transition: opacity .2s ease; } .yw-votepill .star { animation: none; } }
+.yw-lb-open .yw-votepill { opacity: 0 !important; pointer-events: none !important; }

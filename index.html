@@ -24,7 +24,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Outfit:wght@400..900&display=swap" media="print" onload="this.media='all'" />
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Outfit:wght@400..900&display=swap" /></noscript>
     <link rel="stylesheet" href="site.css?v=988058" />
-    <link rel="stylesheet" href="vote.css?v=1" />
+    <link rel="stylesheet" href="vote.css?v=3" />
   </head>
   <body class="yw-body">
     <!-- Custom cursor: a trailing ring plus an exact dot (replaces the system pointer) -->
@@ -91,7 +91,10 @@
             <div class="yw-intro__lead">
               <h1 class="yw-intro__title" id="intro-title" data-headline>Every photo starts with a flash.</h1>
               <p class="yw-intro__sub">A photo gallery by <span data-owner>Antonio</span>.</p>
-              <a class="yw-seeall" href="#gallery">See the photos <span aria-hidden="true">↓</span></a>
+              <div class="yw-ctas">
+                <a class="yw-seeall" href="#gallery">See the photos <span aria-hidden="true">↓</span></a>
+                <a class="yw-seeall yw-seeall--vote" href="vote.html"><span aria-hidden="true">★</span> Vote for photo of the year</a>
+              </div>
             </div>
             <!-- short lines that step in one at a time as you scroll (from content.js) -->
             <div aria-hidden="true" class="yw-intro__steps"></div>
@@ -178,6 +181,6 @@
     <script src="content.js?v=988058"></script>
     <script src="app.js?v=988058"></script>
     <script src="votes-api.js?v=1"></script>
-    <script src="vote.js?v=1"></script>
+    <script src="vote.js?v=2"></script>
   </body>
 </html>

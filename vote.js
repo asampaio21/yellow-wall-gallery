@@ -89,7 +89,28 @@
     sync();
   }
 
-  function start() { renderPoty(); setupViewer(); loadTally(); setInterval(loadTally, 15000); }
+  /* floating "Vote" pill: appears after the intro, steps aside at the vote section */
+  function setupPill() {
+    var pill = document.createElement("a");
+    pill.className = "yw-votepill"; pill.href = "vote.html";
+    pill.innerHTML = '<span class="star" aria-hidden="true">★</span> Vote for photo of the year';
+    document.body.appendChild(pill);
+    var sec = document.getElementById("vote"), ticking = false;
+    function update() {
+      ticking = false;
+      var past = window.scrollY > window.innerHeight * 1.2;
+      var r = sec && sec.getBoundingClientRect();
+      var atVote = r && r.top < window.innerHeight * 0.8 && r.bottom > 0;
+      var on = past && !atVote;
+      pill.classList.toggle("is-on", on);
+      pill.tabIndex = on ? 0 : -1;
+    }
+    window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    window.addEventListener("resize", update);
+    update();
+  }
+
+  function start() { renderPoty(); setupViewer(); setupPill(); loadTally(); setInterval(loadTally, 15000); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();
   window.addEventListener("storage", renderPoty);
