@@ -31,8 +31,9 @@
   .lead{ font-size:clamp(18px,2.2vw,24px); max-width:640px; margin:20px 0 0; color:#2A2A20; }
 
   /* the wall */
-  .wall{ columns:4 240px; column-gap:clamp(24px,3vw,44px); padding:24px clamp(16px,4vw,48px) 160px; }
-  .card{ display:block; break-inside:avoid; margin:0 0 clamp(28px,3.4vw,48px); position:relative; }
+  .wall{ display:flex; align-items:flex-start; gap:clamp(24px,3vw,44px); padding:24px clamp(16px,4vw,48px) 160px; }
+  .wall-col{ flex:1 1 0; min-width:0; display:flex; flex-direction:column; gap:clamp(28px,3.4vw,48px); }
+  .card{ display:block; position:relative; }
   .pickbtn{ appearance:none; border:0; padding:0; background:none; display:block; width:100%; cursor:pointer; text-align:left; font:inherit; color:inherit; }
   .pickbtn:focus-visible{ outline:none; }
   .pickbtn:focus-visible .print{ outline:4px solid var(--ink); outline-offset:6px; }
@@ -42,7 +43,7 @@
   .card:hover .view, .card:focus-within .view, .no-hover .view{ opacity:1; transform:none; }
   .view:focus-visible{ outline:3px solid var(--ink); outline-offset:2px; opacity:1; }
   .card{ appearance:none; border:0; padding:0; background:none; text-align:left; cursor:pointer; color:inherit; font:inherit; }
-  .wall{ perspective:1100px; }
+  .wall-col{ perspective:1100px; }
   .card{ --tilt:-1.4deg; --rx:0deg; --ry:0deg; --lift:0px; --sc:1; }
   .card:nth-child(even){ --tilt:1.2deg; }
   .print{ background:var(--white); padding:10px; box-shadow:0 16px 34px rgba(60,55,0,.28); position:relative;
@@ -151,7 +152,7 @@
   .cur-ring.on-dark{ border-color:var(--yellow); } .cur-ring.on-dark ~ .cur-dot{ background:var(--yellow); }
   .is-hidden{ opacity:0; }
   @media (max-width:640px){
-    .wall{ columns:2; column-gap:16px; }
+    .wall{ gap:16px; }
     .cap{ font-size:12px; }
     .winner{ grid-template-columns:1fr; }
     .winner .print{ max-width:300px; }
@@ -231,7 +232,7 @@
     if (o && typeof o === "object") {
       if (typeof o.src === "string" && /photo-\d+\.jpg$/.test(o.src) && !seen[o.src]) {
         seen[o.src] = 1;
-        photos.push({ id: o.src.match(/(photo-\d+)\.jpg$/)[1], src: o.src, big: o.src2x || o.src, place: o.place || "", date: o.date || "", alt: o.alt || "" });
+        photos.push({ id: o.src.match(/(photo-\d+)\.jpg$/)[1], src: o.src, big: o.src2x || o.src, w: o.w || 4, h: o.h || 5, place: o.place || "", date: o.date || "", alt: o.alt || "" });
       }
       Object.keys(o).forEach(function (k) { walk(o[k]); });
     }
@@ -254,24 +255,46 @@
   function label(p) { return [p.place, p.date].filter(Boolean).join(" · "); }
   function same(a, b) { return a.length === b.length && a.every(function (x) { return b.indexOf(x) > -1; }); }
 
+  var cards = [];
   photos.forEach(function (p, i) {
     var b = document.createElement("div");
     b.className = "card"; b.dataset.id = p.id;
     b.innerHTML = '<button class="pickbtn" type="button" aria-pressed="false" aria-label="Pick photo ' + (i + 1) + ': ' + p.alt.replace(/"/g, "&quot;") + '">' +
       '<div class="print"><span class="num">' + String(i + 1).padStart(2, "0") + '</span>' +
-      '<img loading="lazy" alt="" src="' + p.src + '"><span class="shine"></span></div></button>' +
+      '<img loading="lazy" decoding="async" alt="" width="' + p.w + '" height="' + p.h + '" src="' + p.src + '"><span class="shine"></span></div></button>' +
       '<button class="view" type="button" aria-label="View photo ' + (i + 1) + ' full size">⤢ View</button>' +
       '<p class="cap"><b>' + (p.place || "") + "</b><br>" + (p.date || "") + "</p>";
     b.querySelector(".pickbtn").addEventListener("click", function () { toggle(p.id); });
     b.querySelector(".view").addEventListener("click", function (e) { e.stopPropagation(); openLb(i); });
-    wall.appendChild(b);
+    b._ratio = p.h / p.w;
+    cards.push(b);
   });
+
+  /* masonry: real columns, filled left to right into the shortest one
+     (CSS columns stop lazy photos loading on iPad Safari) */
+  var nCols = 0;
+  function layout() {
+    var w = wall.clientWidth || window.innerWidth;
+    var n = window.innerWidth <= 640 ? 2 : Math.max(2, Math.min(4, Math.floor((w + 40) / 280)));
+    if (n === nCols) return;
+    nCols = n;
+    var cols = [], hts = [];
+    for (var k = 0; k < n; k++) { var c = document.createElement("div"); c.className = "wall-col"; cols.push(c); hts.push(0); }
+    cards.forEach(function (card) {
+      var j = hts.indexOf(Math.min.apply(null, hts));
+      cols[j].appendChild(card); hts[j] += card._ratio + 0.35;   // photo height + caption, in column widths
+    });
+    wall.innerHTML = "";
+    cols.forEach(function (c) { wall.appendChild(c); });
+  }
+  layout();
+  var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(layout, 150); });
 
   /* motion: the print lifts, straightens and tilts toward the mouse */
   var fine = window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches;
   if (!fine) document.documentElement.classList.add("no-hover");
   var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  [].forEach.call(wall.children, function (c) {
+  cards.forEach(function (c) {
     var pr = c.querySelector(".print");
     c.addEventListener("pointerenter", function () { if (fine) c.classList.add("is-hover"); });
     c.addEventListener("pointermove", function (e) {
@@ -290,7 +313,7 @@
   });
 
   function refresh() {
-    [].forEach.call(wall.children, function (c) {
+    cards.forEach(function (c) {
       var on = picked.indexOf(c.dataset.id) > -1;
       c.classList.toggle("is-picked", on); c.querySelector(".pickbtn").setAttribute("aria-pressed", on ? "true" : "false");
       c.classList.toggle("is-mine", mine.indexOf(c.dataset.id) > -1);
