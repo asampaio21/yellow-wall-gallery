@@ -2,6 +2,11 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+<script data-build="035696">/* always show the newest version: if a newer build is online, refresh the saved copy once and reload */
+(function(){try{var me=document.currentScript.getAttribute("data-build"),k="tp-upd-"+me;
+fetch("/version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():null}).then(function(v){
+v=v&&v.trim();if(!v||v===me||sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1");
+return fetch(location.pathname,{cache:"reload"}).then(function(){location.reload()})}).catch(function(){})}catch(e){}})();</script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Antonio · Photographs from London, Edinburgh, Munich, Athens and Rio</title>
     <meta name="description" content="Photographs by Antonio: buildings, city streets and evening light in London, Edinburgh, Munich, Athens, Santorini and Rio de Janeiro, taken on a Leica D-Lux 7." />
@@ -23,8 +28,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Outfit:wght@400..900&display=swap" media="print" onload="this.media='all'" />
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Outfit:wght@400..900&display=swap" /></noscript>
-    <link rel="stylesheet" href="site.css?v=988058" />
-    <link rel="stylesheet" href="vote.css?v=3" />
+    <link rel="stylesheet" href="site.css?v=035696" />
+    <link rel="stylesheet" href="vote.css?v=035696" />
   </head>
   <body class="yw-body">
     <!-- Custom cursor: a trailing ring plus an exact dot (replaces the system pointer) -->
@@ -178,9 +183,9 @@
     <!-- Motion is purely additive: if either script fails, the site still works. -->
     <script src="vendor/gsap.min.js"></script>
     <script src="vendor/ScrollTrigger.min.js"></script>
-    <script src="content.js?v=988058"></script>
-    <script src="app.js?v=988058"></script>
-    <script src="votes-api.js?v=1"></script>
-    <script src="vote.js?v=2"></script>
+    <script src="content.js?v=035696"></script>
+    <script src="app.js?v=035696"></script>
+    <script src="votes-api.js?v=035696"></script>
+    <script src="vote.js?v=035696"></script>
   </body>
 </html>

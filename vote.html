@@ -2,6 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script data-build="035696">/* always show the newest version: if a newer build is online, refresh the saved copy once and reload */
+(function(){try{var me=document.currentScript.getAttribute("data-build"),k="tp-upd-"+me;
+fetch("/version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():null}).then(function(v){
+v=v&&v.trim();if(!v||v===me||sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1");
+return fetch(location.pathname,{cache:"reload"}).then(function(){location.reload()})}).catch(function(){})}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PREVIEW · Vote · Tom Pics</title>
 <link rel="icon" href="favicon.svg">
@@ -207,8 +212,8 @@
 <div class="cur-ring" id="cur-ring" aria-hidden="true"><span>Pick</span></div>
 <div class="cur-dot" id="cur-dot" aria-hidden="true"></div>
 
-<script src="content.js"></script>
-<script src="votes-api.js"></script>
+<script src="content.js?v=035696"></script>
+<script src="votes-api.js?v=035696"></script>
 <script>
 (function () {
   "use strict";
