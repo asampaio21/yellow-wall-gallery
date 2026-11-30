@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-<script data-build="040814">/* always show the newest version: if a newer build is online, refresh the saved copy;
+<script data-build="048048">/* always show the newest version: if a newer build is online, refresh the saved copy;
    reload only if the visitor hasn't started scrolling yet (never in the middle of the intro) */
 (function(){try{if("scrollRestoration" in history)history.scrollRestoration="manual";
 var me=document.currentScript.getAttribute("data-build"),k="tp-upd-"+me,busy=false;
@@ -11,19 +11,19 @@ fetch("/version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r
 v=v&&v.trim();if(!v||v===me||sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1");
 return fetch(location.pathname,{cache:"reload"}).then(function(){if(!busy&&scrollY<5){location.reload()}})}).catch(function(){})}catch(e){}})();</script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Antonio · Photographs from London, Edinburgh, Munich, Athens and Rio</title>
+    <title>Photographs by Antonio · London, Edinburgh, Munich, Athens, Santorini and Rio</title>
     <meta name="description" content="Photographs by Antonio: buildings, city streets and evening light in London, Edinburgh, Munich, Athens, Santorini and Rio de Janeiro, taken on a Leica D-Lux 7." />
     <meta name="theme-color" content="#111214" />
     <link rel="canonical" href="https://tompics.dpdns.org/" />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Antonio · Photographs" />
-    <meta property="og:title" content="Antonio · Photographs" />
-    <meta property="og:description" content="Buildings, city streets and evening light, from London to Rio de Janeiro." />
+    <meta property="og:site_name" content="Photographs by Antonio" />
+    <meta property="og:title" content="Photographs by Antonio" />
+    <meta property="og:description" content="Buildings, city streets and evening light in London, Edinburgh, Munich, Athens, Santorini and Rio de Janeiro." />
     <meta property="og:url" content="https://tompics.dpdns.org/" />
     <meta property="og:image" content="https://tompics.dpdns.org/og.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="A photograph by Antonio on a yellow wall" />
+    <meta property="og:image:alt" content="Black and white photograph of the Big Ben clock tower in London, beside the words Antonio Photographs on yellow" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <link rel="icon" href="favicon.svg" />
@@ -31,8 +31,8 @@ return fetch(location.pathname,{cache:"reload"}).then(function(){if(!busy&&scrol
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Outfit:wght@400..900&display=swap" media="print" onload="this.media='all'" />
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Outfit:wght@400..900&display=swap" /></noscript>
-    <link rel="stylesheet" href="site.css?v=040814" />
-    <link rel="stylesheet" href="vote.css?v=040814" />
+    <link rel="stylesheet" href="site.css?v=048048" />
+    <link rel="stylesheet" href="vote.css?v=048048" />
   </head>
   <body class="yw-body">
     <!-- Custom cursor: a trailing ring plus an exact dot (replaces the system pointer) -->
@@ -60,15 +60,12 @@ return fetch(location.pathname,{cache:"reload"}).then(function(){if(!busy&&scrol
     <nav aria-label="Sections" class="yw-corner yw-corner--bl yw-nav">
       <ul>
         <li><a href="#gallery">Gallery</a></li>
-        <li><a href="#pieces">Pieces</a></li>
+        <li><a href="#pieces">Moments</a></li>
         <li><a href="#series">Series</a></li>
         <li><a href="#vote">Vote</a></li>
         <li><a href="#about">About</a></li>
       </ul>
     </nav>
-    <div class="yw-corner yw-corner--br">
-      <a class="yw-hello" data-mailto href="#">Say hello</a>
-    </div>
 
     <main class="yw-main">
       <!-- Camera intro: the flash fires as you scroll and the light becomes the yellow wall -->
@@ -97,11 +94,10 @@ return fetch(location.pathname,{cache:"reload"}).then(function(){if(!busy&&scrol
           </div>
           <div class="yw-intro__copy">
             <div class="yw-intro__lead">
-              <h1 class="yw-intro__title" id="intro-title" data-headline>Every photo starts with a flash.</h1>
-              <p class="yw-intro__sub">A photo gallery by <span data-owner>Antonio</span>.</p>
+              <h1 class="yw-intro__title" id="intro-title" data-headline>Every photo starts with a click.</h1>
+              <p class="yw-intro__sub" data-subline>Photographs by Antonio, taken on a Leica D-Lux 7 in London, Edinburgh, Munich, Athens, Santorini and Rio.</p>
               <div class="yw-ctas">
                 <a class="yw-seeall" href="#gallery">See the photos <span aria-hidden="true">↓</span></a>
-                <a class="yw-seeall yw-seeall--vote" href="vote.html"><span aria-hidden="true">★</span> Vote for photo of the year</a>
               </div>
             </div>
             <!-- short lines that step in one at a time as you scroll (from content.js) -->
@@ -121,9 +117,9 @@ return fetch(location.pathname,{cache:"reload"}).then(function(){if(!busy&&scrol
       <!-- Scroll-driven marquee band -->
       <div aria-hidden="true" class="yw-marquee"><div class="yw-marquee__track"></div></div>
 
-      <!-- Pieces: scattered cut-outs -->
+      <!-- Moments: small loose prints -->
       <section aria-labelledby="pieces-title" class="yw-pieces" id="pieces">
-        <h2 class="yw-h2" id="pieces-title">Pieces</h2>
+        <h2 class="yw-h2" id="pieces-title">Moments</h2>
         <div class="yw-pieces__board"></div>
       </section>
 
@@ -154,7 +150,7 @@ return fetch(location.pathname,{cache:"reload"}).then(function(){if(!busy&&scrol
       <nav aria-label="Sections" class="yw-footer__nav">
         <ul>
           <li><a href="#gallery">Gallery</a></li>
-          <li><a href="#pieces">Pieces</a></li>
+          <li><a href="#pieces">Moments</a></li>
           <li><a href="#series">Series</a></li>
           <li><a href="#vote">Vote</a></li>
           <li><a href="#about">About</a></li>
@@ -177,7 +173,6 @@ return fetch(location.pathname,{cache:"reload"}).then(function(){if(!busy&&scrol
           <span class="yw-lb__count"></span>
           <span class="yw-lb__title"></span>
           <span class="yw-lb__detail"></span>
-          <span class="yw-lb__mark"></span>
         </figcaption>
       </figure>
       <button aria-label="Next photo" class="yw-lb__nav yw-lb__nav--next" data-lb-next type="button">→</button>
@@ -186,9 +181,9 @@ return fetch(location.pathname,{cache:"reload"}).then(function(){if(!busy&&scrol
     <!-- Motion is purely additive: if either script fails, the site still works. -->
     <script src="vendor/gsap.min.js"></script>
     <script src="vendor/ScrollTrigger.min.js"></script>
-    <script src="content.js?v=040814"></script>
-    <script src="app.js?v=040814"></script>
-    <script src="votes-api.js?v=040814"></script>
-    <script src="vote.js?v=040814"></script>
+    <script src="content.js?v=048048"></script>
+    <script src="app.js?v=048048"></script>
+    <script src="votes-api.js?v=048048"></script>
+    <script src="vote.js?v=048048"></script>
   </body>
 </html>

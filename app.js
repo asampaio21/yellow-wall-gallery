@@ -191,6 +191,7 @@
     n.textContent = site.owner;
   });
   document.querySelector("[data-headline]").textContent = site.headline;
+  if (site.subline) document.querySelector("[data-subline]").textContent = site.subline;
   document.querySelectorAll("[data-mailto]").forEach(function (n) {
     n.href = "mailto:" + site.email;
   });
@@ -209,7 +210,11 @@
   var total = site.gallery.length;
   site.gallery.forEach(function (entry, i) {
     var n = i + 1;
-    var fig = el("figure", "yw-entry yw-rise");
+    entry._n = n; // the viewer shows the same "01 / 09" as the caption
+    var first = entry.photos[0] || {};
+    var land = first.w && first.h && first.w > first.h;
+    var fig = el("figure", "yw-entry yw-rise " + (land ? "yw-entry--land" : "yw-entry--port"));
+    if (first.w && first.h) fig.style.setProperty("--ar", (first.w / first.h).toFixed(3));
     var frame = el("div", "yw-frame");
     frame.setAttribute("data-ring", "");
     /* a separate shadow layer fades out while the print lands, so nothing
@@ -241,7 +246,7 @@
     fig.style.setProperty("--w", piece.w);
     fig.style.setProperty("--r", piece.r);
     var inner = el("div", "yw-piece__inner");
-    inner.appendChild(openable(piece.photo, piece.label, { title: piece.label, detail: "Pieces" }, "pieces"));
+    inner.appendChild(openable(piece.photo, piece.label, { title: piece.label, detail: "Moments" }, "pieces"));
     fig.appendChild(inner);
     fig.setAttribute("data-depth", String([0.7, 1.6, 1, 1.9, 0.85, 1.35][i % 6]));
     board.appendChild(fig);
@@ -276,7 +281,6 @@
   /* ---------- lightbox ---------- */
   var lb = document.querySelector(".yw-lb");
   var lbStage = lb.querySelector(".yw-lb__stage");
-  lb.querySelector(".yw-lb__mark").textContent = "© " + site.owner;
   (function () {
     var sx = 0, sy = 0, tracking = false;
     lbStage.addEventListener("pointerdown", function (e) {
@@ -332,9 +336,17 @@
     // each photo's own place and date when known, otherwise the entry's caption
     var ph = item.photo;
     lbDetail.textContent = ph.place || ph.date ? [ph.place, ph.date].filter(Boolean).join(" · ") : item.caption.detail;
-    lbCount.textContent = items.length > 1 ? pad(lbIndex + 1) + " / " + pad(items.length) : "";
+    var cap = item.caption || {};
+    if (lbGroup === "gallery" && cap._n) {
+      // same numbering as the captions on the page: one number per gallery entry
+      var k = cap.photos ? cap.photos.indexOf(item.photo) : -1;
+      lbCount.textContent = pad(cap._n) + " / " + pad(total) +
+        (cap.photos && cap.photos.length > 1 ? " · photo " + (k + 1) + " of " + cap.photos.length : "");
+    } else {
+      lbCount.textContent = items.length > 1 ? pad(lbIndex + 1) + " / " + pad(items.length) : "";
+    }
     lbPrev.hidden = lbNext.hidden = items.length < 2;
-    lbCount.hidden = items.length < 2;
+    lbCount.hidden = !lbCount.textContent;
   }
 
   function setBehindInert(on) {
@@ -1314,8 +1326,9 @@
           var ny = (e.clientY - r.top) / r.height - 0.5;
           pieceStates.forEach(function (st) {
             if (st.dragging) return;
-            st.tx = nx * 52 * st.depth;
-            st.ty = ny * 38 * st.depth;
+            // a gentle drift: never enough to touch the next print
+            st.tx = nx * 12 * st.depth;
+            st.ty = ny * 10 * st.depth;
             st.qx(st.tx);
             st.qy(st.ty);
           });
@@ -1368,7 +1381,7 @@
           /* the section holds while the strip travels, so the sideways move
              happens on screen instead of during the section's whole transit */
           trigger: seriesSection,
-          start: "top top",
+          start: "center center",
           end: function () {
             return "+=" + Math.min(travel(), window.innerHeight * 1.1);
           },
@@ -1504,6 +1517,8 @@
     var y = window.scrollY;
     var dy = y - lastY;
     var inFooter = footer.getBoundingClientRect().top < window.innerHeight * 0.85;
+    // the footer has its own menu: never show two menus at once (all screen sizes)
+    document.documentElement.classList.toggle("yw-nav-footer", footer.getBoundingClientRect().top < window.innerHeight);
     if (Math.abs(dy) > 6 || inFooter) {
       document.documentElement.classList.toggle("yw-nav-away", (dy > 0 && y > 200) || inFooter);
       lastY = y;

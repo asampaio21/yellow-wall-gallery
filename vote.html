@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script data-build="040814">/* always show the newest version: if a newer build is online, refresh the saved copy;
+<script data-build="048048">/* always show the newest version: if a newer build is online, refresh the saved copy;
    reload only if the visitor hasn't started scrolling yet (never in the middle of the intro) */
 (function(){try{if("scrollRestoration" in history)history.scrollRestoration="manual";
 var me=document.currentScript.getAttribute("data-build"),k="tp-upd-"+me,busy=false;
@@ -11,16 +11,17 @@ fetch("/version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r
 v=v&&v.trim();if(!v||v===me||sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1");
 return fetch(location.pathname,{cache:"reload"}).then(function(){if(!busy&&scrollY<5){location.reload()}})}).catch(function(){})}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Photo of the year · Vote · Tom Pics</title>
+<title>Photo of the year · Photographs by Antonio</title>
+<meta name="description" content="Vote for the photo of the year from Photographs by Antonio.">
 <link rel="icon" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:ital,wght@0,400;0,600;0,800;1,800;1,900&family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:ital,wght@0,400;0,600;0,800;1,800;1,900&family=IBM+Plex+Mono:wght@400;700&display=swap">
 <style>
   :root{ --ink:#111214; --paper:#FBFAF3; --yellow:#F4EC2A; --soft:#4A4A44; --white:#FFFEF8; --accent:#C0633F; }
   *{ box-sizing:border-box; }
   html,body{ margin:0; }
   body{ background:var(--yellow); color:var(--ink); font-family:'Outfit', Arial, sans-serif; -webkit-font-smoothing:antialiased; }
-  .mono{ font-family:'JetBrains Mono','Courier New',monospace; }
+  .mono{ font-family:'IBM Plex Mono','Courier New',monospace; }
 
   header{ position:sticky; top:0; z-index:20; display:flex; align-items:center; justify-content:space-between; gap:16px;
     padding:14px clamp(16px,4vw,48px); background:var(--yellow); border-bottom:2px solid var(--ink); }
@@ -28,12 +29,12 @@ return fetch(location.pathname,{cache:"reload"}).then(function(){if(!busy&&scrol
   .brand small{ display:block; font-size:14px; font-weight:600; }
   .brand b{ display:block; font-size:28px; font-weight:900; font-style:italic; letter-spacing:-.02em; }
   .tabs{ display:flex; gap:8px; }
-  .tab{ font:700 14px/1 'JetBrains Mono',monospace; text-transform:uppercase; letter-spacing:.08em; padding:12px 16px; min-height:44px;
+  .tab{ font:700 14px/1 'IBM Plex Mono',monospace; text-transform:uppercase; letter-spacing:.08em; padding:12px 16px; min-height:44px;
     border:2px solid var(--ink); border-radius:999px; background:transparent; color:var(--ink); cursor:pointer; }
   .tab[aria-selected="true"]{ background:var(--ink); color:var(--yellow); }
 
   .hero{ padding:clamp(40px,7vw,88px) clamp(16px,4vw,48px) 24px; max-width:1200px; }
-  .eyebrow{ font:700 14px/1 'JetBrains Mono',monospace; letter-spacing:.14em; text-transform:uppercase; margin:0 0 16px; }
+  .eyebrow{ font:700 14px/1 'IBM Plex Mono',monospace; letter-spacing:.14em; text-transform:uppercase; margin:0 0 16px; }
   h1{ font-size:clamp(48px,9vw,120px); font-weight:900; font-style:italic; letter-spacing:-.03em; line-height:.92; margin:0; }
   .lead{ font-size:clamp(18px,2.2vw,24px); max-width:640px; margin:20px 0 0; color:#2A2A20; }
 
@@ -45,7 +46,7 @@ return fetch(location.pathname,{cache:"reload"}).then(function(){if(!busy&&scrol
   .pickbtn:focus-visible{ outline:none; }
   .pickbtn:focus-visible .print{ outline:4px solid var(--ink); outline-offset:6px; }
   .view{ position:absolute; top:18px; right:18px; z-index:3; display:inline-flex; align-items:center; gap:6px; min-height:40px; padding:0 14px;
-    border:0; border-radius:999px; background:rgba(17,18,20,.82); color:var(--yellow); font:700 13px/1 'JetBrains Mono',monospace; letter-spacing:.06em;
+    border:0; border-radius:999px; background:rgba(17,18,20,.82); color:var(--yellow); font:700 13px/1 'IBM Plex Mono',monospace; letter-spacing:.06em;
     text-transform:uppercase; cursor:pointer; opacity:0; transform:translateY(-4px); transition:opacity .2s, transform .2s; }
   .card:hover .view, .card:focus-within .view, .no-hover .view{ opacity:1; transform:none; }
   .view:focus-visible{ outline:3px solid var(--ink); outline-offset:2px; opacity:1; }
@@ -67,17 +68,19 @@ return fetch(location.pathname,{cache:"reload"}).then(function(){if(!busy&&scrol
   .card:focus-visible{ outline:none; }
   .card:focus-visible .print{ outline:4px solid var(--ink); outline-offset:6px; }
   .print img{ display:block; width:100%; height:auto; background:#e9e4b0; }
-  .cap{ font:400 14px/1.35 'JetBrains Mono',monospace; margin:14px 2px 0; }
+  .cap{ font:400 14px/1.35 'IBM Plex Mono',monospace; margin:14px 2px 0; }
   .cap b{ font-weight:700; }
   .num{ position:absolute; top:-12px; left:-12px; width:40px; height:40px; border-radius:50%; background:var(--ink); color:var(--yellow);
-    display:grid; place-items:center; font:700 13px/1 'JetBrains Mono',monospace; }
+    display:grid; place-items:center; font:700 13px/1 'IBM Plex Mono',monospace; }
   .card.is-picked{ --tilt:0deg; }
   .card.is-picked .print{ outline:6px solid var(--ink); outline-offset:6px; }
   .card.is-picked .num{ animation:pop .4s cubic-bezier(.3,1.6,.5,1); }
   @keyframes pop{ 0%{ transform:scale(.6); } 100%{ transform:scale(1); } }
   .card.is-picked .num{ background:var(--accent); color:var(--white); }
+  .num{ display:none; font-size:16px; } .card.is-picked .num{ display:grid; }
+  .note.offline{ margin:0 0 28px; padding:14px 16px; border:2px solid var(--ink); background:var(--white); font-size:14px; color:var(--ink); max-width:640px; }
   .card.is-mine .print::after{ content:"Your vote"; position:absolute; right:10px; bottom:10px; background:var(--ink); color:var(--yellow);
-    font:700 12px/1 'JetBrains Mono',monospace; letter-spacing:.08em; text-transform:uppercase; padding:8px 10px; }
+    font:700 12px/1 'IBM Plex Mono',monospace; letter-spacing:.08em; text-transform:uppercase; padding:8px 10px; }
 
   /* bottom bar */
   .bar{ position:fixed; left:50%; bottom:max(16px, env(safe-area-inset-bottom)); transform:translate(-50%, 160%); z-index:30;
@@ -88,7 +91,7 @@ return fetch(location.pathname,{cache:"reload"}).then(function(){if(!busy&&scrol
   .thumbs img{ width:52px; height:52px; border-radius:50%; object-fit:cover; border:3px solid var(--ink); margin-left:-14px; }
   .thumbs img:first-child{ margin-left:0; }
   .bar p{ margin:0; flex:1; min-width:0; font-size:16px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .bar p span{ display:block; font:400 12px/1.3 'JetBrains Mono',monospace; color:#C9C8BC; }
+  .bar p span{ display:block; font:400 12px/1.3 'IBM Plex Mono',monospace; color:#C9C8BC; }
   .go{ appearance:none; border:0; border-radius:999px; background:var(--yellow); color:var(--ink); font:800 18px/1 'Outfit',sans-serif;
     padding:16px 24px; min-height:52px; cursor:pointer; white-space:nowrap; }
   .go:focus-visible{ outline:3px solid var(--yellow); outline-offset:3px; }
@@ -98,23 +101,23 @@ return fetch(location.pathname,{cache:"reload"}).then(function(){if(!busy&&scrol
   .winner{ display:grid; grid-template-columns:minmax(0,340px) minmax(0,1fr); gap:clamp(24px,4vw,56px); align-items:center; margin:8px 0 56px; }
   .winner .print{ transform:rotate(-2deg); }
   .winner .print img{ height:auto; }
-  .crown{ font:700 14px/1 'JetBrains Mono',monospace; letter-spacing:.14em; text-transform:uppercase; margin:0 0 12px; }
+  .crown{ font:700 14px/1 'IBM Plex Mono',monospace; letter-spacing:.14em; text-transform:uppercase; margin:0 0 12px; }
   .winner h2{ font-size:clamp(40px,6vw,80px); font-weight:900; font-style:italic; letter-spacing:-.02em; line-height:.95; margin:0; }
   .winner .votes{ font-size:24px; margin:16px 0 0; }
   .rows{ list-style:none; margin:0; padding:0; border-top:2px solid var(--ink); }
   .row{ display:grid; grid-template-columns:40px 56px minmax(0,1fr) 64px; gap:16px; align-items:center; padding:12px 0; border-bottom:1px solid rgba(17,18,20,.25); }
-  .row .rank{ font:700 16px/1 'JetBrains Mono',monospace; }
+  .row .rank{ font:700 16px/1 'IBM Plex Mono',monospace; }
   .row img{ width:56px; height:56px; object-fit:contain; background:var(--white); }
   .row .name{ font-size:17px; margin:0 0 8px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .track{ height:12px; background:rgba(17,18,20,.12); }
   .fill{ height:100%; background:var(--ink); width:0; transition:width .9s cubic-bezier(.2,.7,.2,1); }
   .row.top .fill{ background:var(--accent); }
-  .row .count{ font:700 18px/1 'JetBrains Mono',monospace; text-align:right; }
+  .row .count{ font:700 18px/1 'IBM Plex Mono',monospace; text-align:right; }
   .empty{ font-size:22px; }
-  .note{ font:400 13px/1.5 'JetBrains Mono',monospace; color:#3A3A20; margin-top:32px; }
+  .note{ font:400 13px/1.5 'IBM Plex Mono',monospace; color:#3A3A20; margin-top:32px; }
 
   .toast{ position:fixed; left:50%; top:88px; transform:translate(-50%,-20px); opacity:0; z-index:40; background:var(--ink); color:var(--yellow);
-    padding:14px 20px; font:700 15px/1 'JetBrains Mono',monospace; transition:opacity .25s, transform .25s; pointer-events:none; }
+    padding:14px 20px; font:700 15px/1 'IBM Plex Mono',monospace; transition:opacity .25s, transform .25s; pointer-events:none; }
   .toast.show{ opacity:1; transform:translate(-50%,0); }
   .flash{ position:fixed; inset:0; background:#fff; opacity:0; pointer-events:none; z-index:50; }
   .flash.go{ animation:flash .6s ease-out; }
@@ -128,10 +131,10 @@ return fetch(location.pathname,{cache:"reload"}).then(function(){if(!busy&&scrol
   .lb figure{ margin:0; display:grid; place-items:center; min-height:0; }
   .lb img{ max-width:100%; max-height:100%; object-fit:contain; display:block; box-shadow:0 30px 80px rgba(0,0,0,.5); }
   .lb .meta{ display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:14px 22px; padding-top:16px; text-align:center; }
-  .lb .meta p{ margin:0; font:400 15px/1.4 'JetBrains Mono',monospace; }
+  .lb .meta p{ margin:0; font:400 15px/1.4 'IBM Plex Mono',monospace; }
   .lb .meta b{ color:var(--yellow); }
   .lb-pick{ min-height:48px; padding:0 22px; border-radius:999px; border:2px solid var(--yellow); background:transparent; color:var(--yellow);
-    font:700 15px/1 'JetBrains Mono',monospace; cursor:pointer; }
+    font:700 15px/1 'IBM Plex Mono',monospace; cursor:pointer; }
   .lb-pick.is-on{ background:var(--yellow); color:var(--ink); }
   .lb-btn{ position:absolute; width:52px; height:52px; border-radius:50%; border:2px solid var(--paper); background:transparent; color:var(--paper);
     font-size:22px; cursor:pointer; display:grid; place-items:center; }
@@ -149,7 +152,7 @@ return fetch(location.pathname,{cache:"reload"}).then(function(){if(!busy&&scrol
   .cur-dot{ width:8px; height:8px; margin:-4px 0 0 -4px; background:var(--ink); }
   .cur-ring{ width:40px; height:40px; margin:-20px 0 0 -20px; border:2px solid var(--ink); display:grid; place-items:center;
     transition:width .25s cubic-bezier(.2,.8,.2,1), height .25s cubic-bezier(.2,.8,.2,1), margin .25s cubic-bezier(.2,.8,.2,1), background .2s, border-color .2s; }
-  .cur-ring span{ font:700 13px/1 'JetBrains Mono',monospace; letter-spacing:.08em; text-transform:uppercase; color:var(--yellow); opacity:0; transition:opacity .15s; }
+  .cur-ring span{ font:700 13px/1 'IBM Plex Mono',monospace; letter-spacing:.08em; text-transform:uppercase; color:var(--yellow); opacity:0; transition:opacity .15s; }
   .cur-ring.is-view{ width:92px; height:92px; margin:-46px 0 0 -46px; background:var(--ink); }
   .cur-ring.is-view span{ opacity:1; }
   .cur-ring.is-link{ width:60px; height:60px; margin:-30px 0 0 -30px; }
@@ -171,7 +174,7 @@ return fetch(location.pathname,{cache:"reload"}).then(function(){if(!busy&&scrol
 </head>
 <body>
 <header>
-  <a class="brand" href="/" aria-label="Tom Pics, photographs by Antonio"><small>Photographs by</small><b>ANTONIO</b></a>
+  <a class="brand" href="/" aria-label="Photographs by Antonio, home"><small>Photographs by</small><b>ANTONIO</b></a>
   <nav class="tabs" role="tablist" aria-label="Views">
     <button class="tab" role="tab" id="tab-vote" aria-selected="true" aria-controls="view-vote">Vote</button>
     <button class="tab" role="tab" id="tab-results" aria-selected="false" aria-controls="view-results">Results</button>
@@ -181,7 +184,7 @@ return fetch(location.pathname,{cache:"reload"}).then(function(){if(!busy&&scrol
 <main>
   <section id="view-vote" role="tabpanel" aria-labelledby="tab-vote">
     <div class="hero">
-      <p class="eyebrow">Tom Pics · Photo of the year</p>
+      <p class="eyebrow">Photo of the year</p>
       <h1>Pick the winner.</h1>
       <p class="lead">26 photos. Pick up to <b>3 favourites</b>, then press <b>Vote</b>. You can change your picks later.</p>
     </div>
@@ -190,8 +193,8 @@ return fetch(location.pathname,{cache:"reload"}).then(function(){if(!busy&&scrol
 
   <section id="view-results" role="tabpanel" aria-labelledby="tab-results" hidden>
     <div class="hero">
-      <p class="eyebrow">Live results</p>
-      <h1>The wall has spoken.</h1>
+      <p class="eyebrow" id="results-eyebrow">Results</p>
+      <h1>Results so far.</h1>
     </div>
     <div class="results" id="results"></div>
   </section>
@@ -214,8 +217,8 @@ return fetch(location.pathname,{cache:"reload"}).then(function(){if(!busy&&scrol
 <div class="cur-ring" id="cur-ring" aria-hidden="true"><span>Pick</span></div>
 <div class="cur-dot" id="cur-dot" aria-hidden="true"></div>
 
-<script src="content.js?v=040814"></script>
-<script src="votes-api.js?v=040814"></script>
+<script src="content.js?v=048048"></script>
+<script src="votes-api.js?v=048048"></script>
 <script>
 (function () {
   "use strict";
@@ -224,15 +227,8 @@ return fetch(location.pathname,{cache:"reload"}).then(function(){if(!busy&&scrol
   var LOCAL = "tompics-vote-tally";   // used when there is no server (backup if the vote service is unreachable)
   var serverless = false;
   function localTally() { try { return JSON.parse(localStorage.getItem(LOCAL) || "{}"); } catch (e) { return {}; } }
-  function localVote(list, prev) {
-    var v = localTally();
-    prev.forEach(function (id) { if (v[id] > 0) v[id]--; });
-    list.forEach(function (id) { v[id] = (v[id] || 0) + 1; });
-    try { localStorage.setItem(LOCAL, JSON.stringify(v)); } catch (e) {}
-    return v;
-  }
 
-  // every photo on the site, once each, in photo-number order
+  // every photo on the site, once each, in the same order as the site (gallery, moments, series)
   var seen = {}, photos = [];
   (function walk(o) {
     if (Array.isArray(o)) return o.forEach(walk);
@@ -244,7 +240,6 @@ return fetch(location.pathname,{cache:"reload"}).then(function(){if(!busy&&scrol
       Object.keys(o).forEach(function (k) { walk(o[k]); });
     }
   })(site);
-  photos.sort(function (a, b) { return a.id.localeCompare(b.id); });
   var byId = {}; photos.forEach(function (p) { byId[p.id] = p; });
 
   var wall = document.getElementById("wall");
@@ -266,10 +261,10 @@ return fetch(location.pathname,{cache:"reload"}).then(function(){if(!busy&&scrol
   photos.forEach(function (p, i) {
     var b = document.createElement("div");
     b.className = "card"; b.dataset.id = p.id;
-    b.innerHTML = '<button class="pickbtn" type="button" aria-pressed="false" aria-label="Pick photo ' + (i + 1) + ': ' + p.alt.replace(/"/g, "&quot;") + '">' +
-      '<div class="print"><span class="num">' + String(i + 1).padStart(2, "0") + '</span>' +
+    b.innerHTML = '<button class="pickbtn" type="button" aria-pressed="false" aria-label="Pick: ' + (label(p) + ", " + p.alt).replace(/"/g, "&quot;") + '">' +
+      '<div class="print"><span class="num" aria-hidden="true">★</span>' +
       '<img loading="lazy" decoding="async" alt="" width="' + p.w + '" height="' + p.h + '" src="' + p.src + '"><span class="shine"></span></div></button>' +
-      '<button class="view" type="button" aria-label="View photo ' + (i + 1) + ' full size">⤢ View</button>' +
+      '<button class="view" type="button" aria-label="View full size: ' + label(p).replace(/"/g, "&quot;") + '">⤢ View</button>' +
       '<p class="cap"><b>' + (p.place || "") + "</b><br>" + (p.date || "") + "</p>";
     b.querySelector(".pickbtn").addEventListener("click", function () { toggle(p.id); });
     b.querySelector(".view").addEventListener("click", function (e) { e.stopPropagation(); openLb(i); });
@@ -349,7 +344,7 @@ return fetch(location.pathname,{cache:"reload"}).then(function(){if(!busy&&scrol
     lbAt = (i + photos.length) % photos.length;
     var p = photos[lbAt];
     lbImg.src = p.big; lbImg.alt = p.alt;
-    lbCap.innerHTML = "<b>" + String(lbAt + 1).padStart(2, "0") + " / " + photos.length + "</b> · " + label(p);
+    lbCap.innerHTML = "<b>" + (p.place || "") + "</b>" + (p.date ? " · " + p.date : "");
     syncLb();
   }
   function openLb(i) { lbFrom = document.activeElement; lb.hidden = false; document.body.style.overflow = "hidden"; showLb(i); document.getElementById("lb-close").focus(); }
@@ -385,8 +380,8 @@ return fetch(location.pathname,{cache:"reload"}).then(function(){if(!busy&&scrol
     voteBtn.disabled = true;
     var list = picked.slice(), prev = mine.slice();
     TPVotes.cast(list)
-      .then(function () { serverless = false; }, function (e) { serverless = true; localVote(list, prev); })
       .then(function () {
+        serverless = false;
         mine = list;
         try { localStorage.setItem(KEY, JSON.stringify(mine)); } catch (e) {}
         refresh();
@@ -395,7 +390,11 @@ return fetch(location.pathname,{cache:"reload"}).then(function(){if(!busy&&scrol
         bar.classList.remove("show");
         setTimeout(function () { show("results"); }, 700);
       })
-      .catch(function () { voteBtn.disabled = false; toast("Couldn’t save your vote."); });
+      .catch(function () {
+        // nothing was counted: say so, keep the picks, let them try again
+        voteBtn.disabled = false; refresh();
+        toast("Couldn’t send your vote. Please try again.", 4200);
+      });
   });
 
   /* cursor like the main site */
@@ -445,11 +444,13 @@ return fetch(location.pathname,{cache:"reload"}).then(function(){if(!busy&&scrol
     var list = photos.map(function (p) { return { p: p, n: v[p.id] || 0 }; }).filter(function (x) { return x.n > 0; })
       .sort(function (a, b) { return b.n - a.n || a.p.id.localeCompare(b.p.id); });
     var total = list.reduce(function (s, x) { return s + x.n; }, 0);
-    if (!total) { resultsEl.innerHTML = '<p class="empty">No votes yet. Be the first!</p>'; return; }
+    document.getElementById("results-eyebrow").textContent = serverless ? "Results · not live" : "Live results";
+    var offline = '<p class="note offline">Can’t reach the vote service right now. These are <b>not live results</b>: they only show what was saved on this device. Try again in a moment.</p>';
+    if (!total) { resultsEl.innerHTML = serverless ? offline : '<p class="empty">No votes yet. Be the first!</p>'; return; }
     var top = list[0].n, leaders = list.filter(function (x) { return x.n === top; });
     var w = leaders[0].p, tie = leaders.length > 1;
-    var html = '<div class="winner"><div class="print"><img src="' + w.src + '" alt="' + w.alt + '"></div><div>' +
-      '<p class="crown">' + (tie ? "Tied for first" : "🏆 Winning photo") + '</p><h2>' + (w.place || "Untitled") + '</h2>' +
+    var html = (serverless ? offline : "") + '<div class="winner"><div class="print"><img src="' + w.src + '" alt="' + w.alt + '"></div><div>' +
+      '<p class="crown">' + (serverless ? "Not live · this device only" : tie ? "Tied for first" : "Leading the vote") + '</p><h2>' + (w.place || "Untitled") + '</h2>' +
       '<p class="votes mono">' + top + " of " + total + " vote" + (total === 1 ? "" : "s") + " · " + Math.round(top / total * 100) + "%</p></div></div>";
     html += '<ol class="rows">';
     list.forEach(function (x, i) {
@@ -458,7 +459,7 @@ return fetch(location.pathname,{cache:"reload"}).then(function(){if(!busy&&scrol
         '<div class="track"><div class="fill" data-w="' + (x.n / top * 100).toFixed(1) + '"></div></div></div>' +
         '<span class="count">' + x.n + "</span></li>";
     });
-    html += "</ol><p class=\"note\">" + (serverless ? "Can’t reach the vote service right now, so this shows votes from this device only." : "● Live · updates every 5 seconds. Photos with no votes yet aren’t listed.") + "</p>";
+    html += "</ol><p class=\"note\">" + (serverless ? "Not live. Shows votes saved on this device only." : "● Live · updates every 5 seconds. Photos with no votes yet aren’t listed.") + "</p>";
     resultsEl.innerHTML = html;
     requestAnimationFrame(function () {
       [].forEach.call(resultsEl.querySelectorAll(".fill"), function (f) { f.style.width = f.dataset.w + "%"; });
@@ -484,9 +485,9 @@ return fetch(location.pathname,{cache:"reload"}).then(function(){if(!busy&&scrol
   if (location.hash === "#results") show("results");
 
   var tt = null;
-  function toast(msg) {
+  function toast(msg, ms) {
     var t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show");
-    clearTimeout(tt); tt = setTimeout(function () { t.classList.remove("show"); }, 2200);
+    clearTimeout(tt); tt = setTimeout(function () { t.classList.remove("show"); }, ms || 2200);
   }
 })();
 </script>

@@ -902,3 +902,79 @@ html.yw-motion { scroll-behavior: auto; }
   font-weight: 300; letter-spacing: -0.02em;
 }
 .yw-word { padding-top: 0.12em; margin-top: -0.12em; }
+
+/* =====================================================================
+   Critic round: hierarchy, wider gallery, calmer prints, safe corners
+   ===================================================================== */
+/* one clear hierarchy: hero > footer hello > section headings > captions */
+.yw-intro__title { font-size: clamp(32px, min(6.6vw, 6vh), 68px); }
+.yw-h2 { font-size: clamp(30px, 4vw, 56px); margin-bottom: clamp(20px, 4svh, 40px); }
+.yw-big-hello { font-size: clamp(48px, 9vw, 128px); }
+.yw-intro__progress { width: min(220px, 40vw); }
+
+/* gallery: a wider column, closer together. Landscape photos get the full
+   width; upright ones are sized so photo + caption fit on one screen. */
+.yw-gallery { gap: clamp(40px, 7svh, 80px); padding-bottom: 6svh; }
+.yw-gallery > .yw-entry.yw-entry--land { width: min(720px, 100%); }
+.yw-gallery > .yw-entry.yw-entry--port { width: min(480px, 86vw, calc((100svh - 170px) * var(--ar, 0.667))); }
+
+/* marquee: smaller words, soft fade at the edges so cut-off words read as
+   moving in and out rather than cropped */
+.yw-marquee__item { font-size: clamp(30px, 6vw, 88px); }
+.yw-marquee {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 8%, #000 92%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 8%, #000 92%, transparent 100%);
+}
+
+/* Moments: loose prints in a tidy grid, a slight tilt, a soft shadow, never overlapping */
+.yw-pieces { padding-top: 8svh; padding-bottom: 8svh; }
+.yw-pieces__board {
+  position: relative; height: auto; max-width: 1080px; margin: 0 auto;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(32px, 4vw, 56px); align-items: start;
+}
+.yw-piece { position: relative; left: auto; top: auto; width: auto; transform: rotate(var(--r)); }
+.yw-piece:nth-child(3n + 2) { margin-top: clamp(20px, 4vw, 56px); }
+.yw-piece:hover { transform: rotate(0deg) scale(1.02); }
+.yw-piece .yw-slot,
+.yw-piece .yw-open .yw-photo,
+.yw-piece .yw-open .yw-slot { box-shadow: 0 6px 16px -8px rgba(20, 20, 20, 0.35); }
+@media (max-width: 720px) {
+  .yw-pieces__board { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 26px; padding-inline: 6px; }
+  .yw-piece:nth-child(3n + 2) { margin-top: 0; }
+  .yw-piece:nth-child(even) { margin-top: 22px; }
+}
+
+/* series: captions are only as wide as their photos, so they wrap instead of running off */
+.yw-set { width: min-content; }
+.yw-set h3, .yw-set p { text-wrap: pretty; overflow-wrap: break-word; }
+.yw-set p { line-height: 1.45; }
+@media (max-width: 720px) {
+  .yw-set__row { display: grid; grid-template-columns: repeat(2, auto); }
+  .yw-set__row .yw-slot, .yw-set__row .yw-photo { width: min(36vw, 160px); }
+}
+/* no screen of empty wall around the strip */
+html.yw-motion .yw-series { min-height: 0; padding-top: max(6svh, 48px); padding-bottom: 6svh; }
+
+/* the side menu steps aside over the footer, which has its own menu */
+.yw-corner--bl.yw-nav { transition: opacity 0.25s ease, transform 0.35s cubic-bezier(.2,.7,.2,1); }
+.yw-nav-footer .yw-corner--bl.yw-nav { opacity: 0 !important; pointer-events: none; visibility: hidden; }
+
+/* Tablets and computers: a safe gutter on both sides, as wide as the corner
+   name, so text and photos never run under the fixed name, ring or menu. */
+@media (min-width: 721px) {
+  :root { --yw-gutter: max(140px, min(210px, calc(40px + 12vw))); }
+  .yw-gallery, .yw-pieces, main .yw-poty, .yw-about { padding-left: var(--yw-gutter); padding-right: var(--yw-gutter); }
+  .yw-about { max-width: calc(1120px + 2 * var(--yw-gutter)); }
+  .yw-about__text { padding-right: 0; }
+  .yw-series .yw-h2, .yw-series__track { padding-left: var(--yw-gutter); padding-right: var(--yw-gutter); }
+  /* the sideways strip shows through a window between the gutters */
+  .yw-series__track {
+    clip-path: inset(-40px calc(var(--yw-gutter) - 20px) -40px calc(var(--yw-gutter) - 20px));
+    -webkit-mask-image: linear-gradient(90deg, transparent calc(var(--yw-gutter) - 20px), #000 calc(var(--yw-gutter) + 50px), #000 calc(100% - var(--yw-gutter) - 50px), transparent calc(100% - var(--yw-gutter) + 20px));
+    mask-image: linear-gradient(90deg, transparent calc(var(--yw-gutter) - 20px), #000 calc(var(--yw-gutter) + 50px), #000 calc(100% - var(--yw-gutter) - 50px), transparent calc(100% - var(--yw-gutter) + 20px));
+  }
+}
+
+/* less empty wall between Photo of the year and About */
+.yw-about { padding-top: 6svh; }

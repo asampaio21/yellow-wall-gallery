@@ -1,11 +1,11 @@
 /* Photo of the year: the voting pieces inside the site */
-.yw-poty { background: var(--yw-yellow); color: var(--yw-ink); padding: clamp(72px, 10vw, 140px) clamp(20px, 6vw, 96px); }
+.yw-poty { background: var(--yw-yellow); color: var(--yw-ink); padding: clamp(40px, 6vw, 88px) clamp(20px, 6vw, 96px) clamp(32px, 4vw, 64px); }
 .yw-poty__body { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); align-items: center; margin-top: clamp(28px, 4vw, 48px); }
 .yw-poty__body:has(> .yw-poty__lead) { display: block; }
 .yw-poty__print { margin: 0; background: #fffef8; padding: 12px; transform: rotate(-2deg); box-shadow: 0 26px 50px rgba(60, 55, 0, .3); }
 .yw-poty__print img { display: block; width: 100%; height: auto; }
 .yw-poty__tag { font: 400 14px/1 var(--yw-mono); letter-spacing: .12em; text-transform: uppercase; margin: 0 0 14px; }
-.yw-poty__place { font-size: clamp(36px, 5vw, 72px); font-weight: 900; font-style: italic; letter-spacing: -.02em; line-height: .95; margin: 0; }
+.yw-poty__place { font-size: clamp(28px, 3.6vw, 48px); font-weight: 900; font-style: italic; letter-spacing: -.02em; line-height: .95; margin: 0; }
 .yw-poty__votes { font: 400 17px/1.4 var(--yw-mono); margin: 16px 0 28px; }
 .yw-poty__lead { font-size: clamp(20px, 2.4vw, 28px); max-width: 640px; margin: 0 0 28px; }
 .yw-poty__cta { display: inline-flex; align-items: center; min-height: 52px; padding: 0 26px; border-radius: 999px; background: var(--yw-ink); color: var(--yw-yellow); font-weight: 800; font-size: 18px; text-decoration: none; }
@@ -18,7 +18,9 @@
 
 /* the Pick button in the full-screen viewer */
 .yw-pick { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; min-height: 44px; padding: 0 18px; border-radius: 999px;
-  border: 2px solid currentColor; background: transparent; color: inherit; font: 700 15px/1 var(--yw-mono); cursor: pointer; }
+  border: 1.5px solid var(--yw-yellow); background: transparent; color: var(--yw-yellow); font: 600 15px/1 var(--yw-sans); cursor: pointer; }
+.yw-pick:hover { background: var(--yw-yellow); color: var(--yw-ink); }
+.yw-pick:disabled { opacity: .7; cursor: progress; }
 .yw-pick.is-on { background: var(--yw-yellow); color: var(--yw-ink); border-color: var(--yw-yellow); }
 .yw-pick.pop { animation: yw-pick-pop .4s cubic-bezier(.3, 1.6, .5, 1); }
 @keyframes yw-pick-pop { from { transform: scale(.85); } to { transform: scale(1); } }
@@ -26,23 +28,18 @@
 
 @media (max-width: 720px) { }
 
-/* hero: second button next to "See the photos" */
-.yw-ctas { display: flex; flex-wrap: wrap; gap: 10px; }
-.yw-seeall--vote { background: var(--yw-yellow); color: var(--yw-ink); }
-.yw-seeall--vote:hover { background: transparent; color: var(--yw-yellow); }
-.yw-seeall--vote span { transition: transform .35s ease; }
-.yw-seeall--vote:hover span { transform: rotate(72deg) scale(1.15); }
+/* hero buttons */
+.yw-ctas { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
 
-/* floating "Vote" pill, shown once you are past the intro */
-.yw-votepill { white-space: nowrap; position: fixed; left: 50%; top: 18px; z-index: 45; display: inline-flex; align-items: center; gap: 8px;
-  min-height: 46px; padding: 0 22px; border-radius: 999px; background: var(--yw-ink, #111214); color: var(--yw-yellow);
-  font-weight: 800; font-size: 16px; text-decoration: none; box-shadow: 0 10px 30px rgba(0,0,0,.28), inset 0 0 0 1.5px var(--yw-yellow);
-  transform: translate(-50%, -160%); opacity: 0; pointer-events: none; transition: transform .45s cubic-bezier(.2,.7,.2,1), opacity .25s ease; }
-.yw-votepill.is-on { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
-.yw-votepill:hover { background: var(--yw-yellow); color: var(--yw-ink); }
-.yw-votepill:focus-visible { outline: 3px solid var(--yw-yellow); outline-offset: 3px; }
-.yw-votepill .star { display: inline-block; animation: yw-twinkle 2.4s ease-in-out infinite; }
-@keyframes yw-twinkle { 0%, 70%, 100% { transform: none; } 80% { transform: rotate(72deg) scale(1.25); } }
-@media (max-width: 720px) { .yw-votepill { top: 74px; min-height: 40px; font-size: 14px; padding: 0 16px; } }
-@media (prefers-reduced-motion: reduce) { .yw-votepill { transition: opacity .2s ease; } .yw-votepill .star { animation: none; } }
+/* floating "Vote" pill: small, bottom right, only when nothing is underneath (see vote.js) */
+.yw-votepill { white-space: nowrap; position: fixed; right: 16px; bottom: 16px; z-index: 45; display: inline-flex; align-items: center; gap: 6px;
+  min-height: 40px; padding: 0 16px; border-radius: 999px; background: var(--yw-ink, #111214); color: var(--yw-yellow);
+  font: 600 14px/1 var(--yw-sans); text-decoration: none; box-shadow: 0 4px 14px rgba(0,0,0,.18);
+  transform: translateY(8px); opacity: 0; pointer-events: none; transition: transform .35s cubic-bezier(.2,.7,.2,1), opacity .25s ease; }
+.yw-votepill.is-on { transform: none; opacity: 1; pointer-events: auto; }
+.yw-votepill:hover { background: #000; }
+.yw-votepill:focus-visible { outline: 3px solid var(--yw-ink); outline-offset: 3px; }
+@media (max-width: 720px) { .yw-votepill { top: 72px; bottom: auto; right: 12px; min-height: 36px; font-size: 13px; padding: 0 14px; transform: translateY(-8px); } .yw-votepill.is-on { transform: none; } }
+@media (pointer: coarse) { .yw-votepill { min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .yw-votepill { transition: opacity .2s ease; transform: none; } }
 .yw-lb-open .yw-votepill { opacity: 0 !important; pointer-events: none !important; }

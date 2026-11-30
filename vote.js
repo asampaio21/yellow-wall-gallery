@@ -21,10 +21,17 @@
   function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function mine() { var m = read(KEY, []); return Array.isArray(m) ? m : [m]; }
   var tally = {};
+  /* saves the picks; if the vote service can't be reached the picks go back to
+     what they were, so the page never claims a vote that wasn't counted */
   function setMine(next) {
+    var prev = mine();
     write(KEY, next);
-    window.TPVotes.cast(next).then(loadTally, function () {});
     renderPoty();
+    return window.TPVotes.cast(next).then(loadTally, function (err) {
+      write(KEY, prev);
+      renderPoty();
+      throw err || new Error("vote");
+    });
   }
   function loadTally() {
     return window.TPVotes.results().then(function (t) {
@@ -82,33 +89,76 @@
       if (i > -1) m.splice(i, 1);
       else if (m.length < MAX) m.push(current);
       else return;
-      setMine(m); sync();
-      btn.classList.remove("pop"); void btn.offsetWidth; btn.classList.add("pop");
+      var was = current;
+      btn.disabled = true;
+      setMine(m).then(function () {
+        btn.disabled = false; sync();
+        btn.classList.remove("pop"); void btn.offsetWidth; btn.classList.add("pop");
+      }, function () {
+        btn.disabled = false; sync();
+        if (current === was) btn.textContent = "Couldn’t send your pick. Try again";
+      });
+      sync();
+      btn.textContent = "Sending…";
     });
     new MutationObserver(sync).observe(stage, { childList: true, subtree: true, attributes: true, attributeFilter: ["src"] });
     sync();
   }
 
-  /* floating "Vote" pill: appears after the intro, steps aside at the vote section */
+  /* floating "Vote" pill: small and quiet. It only shows after the gallery,
+     steps aside while you scroll down, near the vote section and the footer,
+     and whenever it would sit on top of text or a photo. */
   function setupPill() {
     var pill = document.createElement("a");
     pill.className = "yw-votepill"; pill.href = "vote.html";
-    pill.innerHTML = '<span class="star" aria-hidden="true">★</span> Vote for photo of the year';
+    pill.innerHTML = '<span class="star" aria-hidden="true">★</span> Vote';
+    pill.setAttribute("aria-label", "Vote for photo of the year");
+    pill.tabIndex = -1;
     document.body.appendChild(pill);
-    var sec = document.getElementById("vote"), ticking = false;
+    var root = document.documentElement;
+    var sec = document.getElementById("vote"), gal = document.getElementById("gallery");
+    var foot = document.querySelector(".yw-footer");
+    var ticking = false, lastY = window.scrollY, down = false, idle = 0;
+    var CONTENT = "img, video, p, h1, h2, h3, figcaption, li, a, button, .yw-ltrs, .yw-marquee__item, .yw-poty__print";
+    // is anything readable under the pill's spot? (the pill itself is ignored)
+    function covers() {
+      var r = pill.getBoundingClientRect();
+      if (!r.width || !document.elementsFromPoint) return false;
+      var xs = [r.left + 4, r.left + r.width / 2, r.right - 4], ys = [r.top + 4, r.bottom - 4];
+      for (var i = 0; i < xs.length; i++) for (var j = 0; j < ys.length; j++) {
+        var hits = document.elementsFromPoint(xs[i], ys[j]);
+        for (var k = 0; k < hits.length; k++) {
+          var h = hits[k];
+          if (h === pill || pill.contains(h) || h.closest(".yw-corner, .yw-ring, .yw-pointer")) continue;
+          if (h.closest(CONTENT)) return true;
+          break;
+        }
+      }
+      return false;
+    }
     function update() {
       ticking = false;
-      var intro = document.querySelector(".yw-intro");
-      var past = !document.documentElement.classList.contains("yw-autoplay") &&
-        (intro ? intro.getBoundingClientRect().bottom < 0 : window.scrollY > window.innerHeight * 1.2);
+      var y = window.scrollY, vh = window.innerHeight;
+      if (Math.abs(y - lastY) > 4) { down = y > lastY; lastY = y; }
+      var g = gal && gal.getBoundingClientRect();
+      var after = !root.classList.contains("yw-autoplay") && (g ? g.bottom < vh * 0.6 : y > vh * 3);
       var r = sec && sec.getBoundingClientRect();
-      var atVote = r && r.top < window.innerHeight * 0.8 && r.bottom > 0;
-      var on = past && !atVote;
+      var atVote = r && r.top < vh && r.bottom > 0;
+      var nearFoot = foot && foot.getBoundingClientRect().top < vh * 1.15;
+      var on = after && !atVote && !nearFoot && !down && !covers();
       pill.classList.toggle("is-on", on);
       pill.tabIndex = on ? 0 : -1;
     }
-    window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
-    window.addEventListener("resize", update);
+    function soon() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
+    window.addEventListener("scroll", function () {
+      soon();
+      // stopped scrolling: it may come back if nothing is underneath
+      clearTimeout(idle);
+      idle = setTimeout(function () { down = false; soon(); }, 700);
+    }, { passive: true });
+    window.addEventListener("resize", soon);
+    // things can move without a scroll (the sideways strip settling, photos loading)
+    setInterval(soon, 600);
     update();
   }
 
