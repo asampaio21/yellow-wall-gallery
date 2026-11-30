@@ -581,9 +581,36 @@
     }
     if (filmCur !== filmTarget || film.seeking) filmRaf = requestAnimationFrame(seekLoop);
   }
+  /* During the autoplay intro the film PLAYS (smooth, hardware decoded) and its
+     speed is nudged to keep up with the page, instead of seeking every frame,
+     which is what made slower devices stutter. Scrubbing by hand still seeks. */
+  var following = false;
+  function followFilm() {
+    if (!filmReady) return;
+    var d = filmTarget - film.currentTime;
+    if (d > 0.04) {
+      var rate = Math.max(0.5, Math.min(3, d * 2.2));
+      if (Math.abs(film.playbackRate - rate) > 0.05) film.playbackRate = rate;
+      if (film.paused) { var pr = film.play(); if (pr && pr.catch) pr.catch(function () {}); }
+    } else if (d < -0.3) {
+      film.pause(); try { film.currentTime = filmTarget; } catch (e) {}
+    } else if (!film.paused && filmTarget >= filmDur - 0.05) {
+      film.pause();
+    } else if (!film.paused && d <= 0) {
+      film.playbackRate = 0.5;
+    }
+    filmCur = film.currentTime;
+  }
   function setFilm(frac) {
     if (!filmReady) return;
     filmTarget = Math.max(0, Math.min(filmDur - 0.04, frac * filmDur));
+    if (root.classList.contains("yw-autoplay")) {
+      following = true;
+      if (filmRaf) { cancelAnimationFrame(filmRaf); filmRaf = 0; }
+      followFilm();
+      return;
+    }
+    if (following) { following = false; film.pause(); film.playbackRate = 1; filmCur = film.currentTime; }
     if (!filmRaf) filmRaf = requestAnimationFrame(seekLoop);
   }
   var touched = false, primed = false, lastFF = 0;
