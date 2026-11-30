@@ -2,15 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script data-build="036013">/* always show the newest version: if a newer build is online, refresh the saved copy once and reload */
+<script data-build="036061">/* always show the newest version: if a newer build is online, refresh the saved copy once and reload */
 (function(){try{var me=document.currentScript.getAttribute("data-build"),k="tp-upd-"+me;
 fetch("/version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():null}).then(function(v){
 v=v&&v.trim();if(!v||v===me||sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1");
 return fetch(location.pathname,{cache:"reload"}).then(function(){location.reload()})}).catch(function(){})}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PREVIEW · Vote · Tom Pics</title>
+<title>Photo of the year · Vote · Tom Pics</title>
 <link rel="icon" href="favicon.svg">
-<meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:ital,wght@0,400;0,600;0,800;1,800;1,900&family=JetBrains+Mono:wght@400;700&display=swap">
 <style>
@@ -212,14 +211,14 @@ return fetch(location.pathname,{cache:"reload"}).then(function(){location.reload
 <div class="cur-ring" id="cur-ring" aria-hidden="true"><span>Pick</span></div>
 <div class="cur-dot" id="cur-dot" aria-hidden="true"></div>
 
-<script src="content.js?v=036013"></script>
-<script src="votes-api.js?v=036013"></script>
+<script src="content.js?v=036061"></script>
+<script src="votes-api.js?v=036061"></script>
 <script>
 (function () {
   "use strict";
   var site = window.SITE || {};
   var KEY = "tompics-vote";
-  var LOCAL = "tompics-vote-tally";   // used when there is no server (prototype preview)
+  var LOCAL = "tompics-vote-tally";   // used when there is no server (backup if the vote service is unreachable)
   var serverless = false;
   function localTally() { try { return JSON.parse(localStorage.getItem(LOCAL) || "{}"); } catch (e) { return {}; } }
   function localVote(list, prev) {
