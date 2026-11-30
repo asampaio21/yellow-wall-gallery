@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-<script data-build="035696">/* always show the newest version: if a newer build is online, refresh the saved copy once and reload */
+<script data-build="036013">/* always show the newest version: if a newer build is online, refresh the saved copy once and reload */
 (function(){try{var me=document.currentScript.getAttribute("data-build"),k="tp-upd-"+me;
 fetch("/version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():null}).then(function(v){
 v=v&&v.trim();if(!v||v===me||sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1");
@@ -28,8 +28,8 @@ return fetch(location.pathname,{cache:"reload"}).then(function(){location.reload
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Outfit:wght@400..900&display=swap" media="print" onload="this.media='all'" />
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Outfit:wght@400..900&display=swap" /></noscript>
-    <link rel="stylesheet" href="site.css?v=035696" />
-    <link rel="stylesheet" href="vote.css?v=035696" />
+    <link rel="stylesheet" href="site.css?v=036013" />
+    <link rel="stylesheet" href="vote.css?v=036013" />
   </head>
   <body class="yw-body">
     <!-- Custom cursor: a trailing ring plus an exact dot (replaces the system pointer) -->
@@ -38,7 +38,7 @@ return fetch(location.pathname,{cache:"reload"}).then(function(){location.reload
 
     <!-- Fixed corner chrome -->
     <div class="yw-corner yw-corner--tl">
-      <a class="yw-mark" href="#top">
+      <a class="yw-mark" href="/" aria-label="Photographs by Antonio, home">
         <small>Photographs by</small>
         <span class="yw-wordmark" data-owner>Antonio</span>
       </a>
@@ -183,9 +183,9 @@ return fetch(location.pathname,{cache:"reload"}).then(function(){location.reload
     <!-- Motion is purely additive: if either script fails, the site still works. -->
     <script src="vendor/gsap.min.js"></script>
     <script src="vendor/ScrollTrigger.min.js"></script>
-    <script src="content.js?v=035696"></script>
-    <script src="app.js?v=035696"></script>
-    <script src="votes-api.js?v=035696"></script>
-    <script src="vote.js?v=035696"></script>
+    <script src="content.js?v=036013"></script>
+    <script src="app.js?v=036013"></script>
+    <script src="votes-api.js?v=036013"></script>
+    <script src="vote.js?v=036013"></script>
   </body>
 </html>
