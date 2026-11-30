@@ -721,27 +721,45 @@
       });
       var end = introEnd();
       var t0 = performance.now();
-      var glideFrom = null, glideTo = 0, g0 = 0;
+      var glideFrom = null, glideTo = 0, g0 = 0, glideLen = GLIDE, done = false;
+      function finish() {
+        if (done) return;
+        done = true; playing = false; played = true;
+        root.classList.remove("yw-autoplay");
+        clearTimeout(watchdog);
+        removeEventListener("pointerdown", skip, true);
+      }
+      // safety net: whatever happens (slow phone, background tab, an error), the
+      // page is never held for more than 12 seconds
+      var watchdog = setTimeout(function () {
+        if (done) return;
+        finish();
+        try { window.scrollTo(0, firstPhotoY()); } catch (e) {}
+      }, 12000);
+      // a tap or click while it plays skips straight to the first photo
+      var skipping = false;
+      function skip() { skipping = true; }
+      addEventListener("pointerdown", skip, true);
       (function frame(now) {
+       try {
+        if (done) return;
         var t = (now - t0) / 1000;
-        if (t < KEYS[KEYS.length - 1][0]) {
+        if (t < KEYS[KEYS.length - 1][0] && !skipping) {
           window.scrollTo(0, intro.offsetTop + progressAt(t) * (end - intro.offsetTop));
           requestAnimationFrame(frame);
           return;
         }
+        if (skipping && glideFrom === null) glideLen = 0.6;
         if (glideFrom === null) {
           glideFrom = window.scrollY;
           glideTo = firstPhotoY();
           g0 = now;
         }
-        var k = Math.min(1, (now - g0) / 1000 / GLIDE);
+        var k = Math.min(1, (now - g0) / 1000 / glideLen);
         window.scrollTo(0, glideFrom + (glideTo - glideFrom) * easeOut(k));
         if (k < 1) requestAnimationFrame(frame);
-        else {
-          playing = false;
-          played = true;
-          root.classList.remove("yw-autoplay");
-        }
+        else finish();
+       } catch (err) { finish(); }
       })(t0);
     }
     function intent(e) {
