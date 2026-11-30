@@ -207,6 +207,7 @@
 <div class="cur-dot" id="cur-dot" aria-hidden="true"></div>
 
 <script src="../content.js"></script>
+<script src="votes-api.js"></script>
 <script>(function fix(o){if(Array.isArray(o))return o.forEach(fix);if(!o||typeof o!=="object")return;["src","src2x","full"].forEach(function(k){if(typeof o[k]==="string"&&o[k].indexOf("photos/")===0)o[k]="../"+o[k];});Object.keys(o).forEach(function(k){if(o[k]&&typeof o[k]==="object")fix(o[k]);});})(window.SITE||{});</script>
 <script>
 (function () {
@@ -354,9 +355,8 @@
     if (same(picked, mine)) return;
     voteBtn.disabled = true;
     var list = picked.slice(), prev = mine.slice();
-    fetch("api/vote", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ photos: list, previous: prev }) })
-      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .catch(function () { serverless = true; return localVote(list, prev); })
+    TPVotes.cast(list)
+      .then(function () { serverless = false; }, function (e) { serverless = true; localVote(list, prev); })
       .then(function () {
         mine = list;
         try { localStorage.setItem(KEY, JSON.stringify(mine)); } catch (e) {}
@@ -403,9 +403,8 @@
   // results
   var resultsEl = document.getElementById("results");
   function loadResults() {
-    fetch("api/results", { cache: "no-store" })
-      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(render)
+    TPVotes.results()
+      .then(function (t) { serverless = false; render(t); })
       .catch(function () { serverless = true; render(localTally()); });
   }
   function render(v) {
@@ -425,7 +424,7 @@
         '<div class="track"><div class="fill" data-w="' + (x.n / top * 100).toFixed(1) + '"></div></div></div>' +
         '<span class="count">' + x.n + "</span></li>";
     });
-    html += "</ol><p class=\"note\">" + (serverless ? "Preview mode: votes are saved on this device only. Run server.py to collect everyone’s votes." : "Updates every 5 seconds. Photos with no votes yet aren’t listed.") + "</p>";
+    html += "</ol><p class=\"note\">" + (serverless ? "Can’t reach the vote service right now, so this shows votes from this device only." : "● Live · updates every 5 seconds. Photos with no votes yet aren’t listed.") + "</p>";
     resultsEl.innerHTML = html;
     requestAnimationFrame(function () {
       [].forEach.call(resultsEl.querySelectorAll(".fill"), function (f) { f.style.width = f.dataset.w + "%"; });

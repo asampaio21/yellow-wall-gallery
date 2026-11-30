@@ -1,5 +1,5 @@
 /* PREVIEW ONLY — how voting would sit inside the real site.
-   Votes are kept in this browser (the real version would send them to a small vote service). */
+   Votes are live, shared through the vote service in votes-api.js. */
 (function () {
   "use strict";
   var site = window.SITE || {};
@@ -30,19 +30,21 @@
   function read(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
   function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function mine() { var m = read(KEY, []); return Array.isArray(m) ? m : [m]; }
+  var tally = {};
   function setMine(next) {
-    var prev = mine(), t = read(LOCAL, {});
-    prev.forEach(function (id) { if (t[id] > 0) t[id]--; });
-    next.forEach(function (id) { t[id] = (t[id] || 0) + 1; });
-    write(LOCAL, t); write(KEY, next);
+    write(KEY, next);
+    window.TPVotes.cast(next).then(loadTally, function () {});
     renderPoty();
+  }
+  function loadTally() {
+    return window.TPVotes.results().then(function (t) { tally = t; renderPoty(); }, function () {});
   }
 
   /* ---------- "Photo of the year" section ---------- */
   function renderPoty() {
     var box = document.querySelector("[data-poty]");
     if (!box) return;
-    var t = read(LOCAL, {}), best = null, total = 0;
+    var t = tally, best = null, total = 0;
     Object.keys(t).forEach(function (id) {
       total += t[id];
       if (byId[id] && t[id] > 0 && (!best || t[id] > t[best])) best = id;
@@ -94,7 +96,7 @@
     sync();
   }
 
-  function start() { renderPoty(); setupViewer(); }
+  function start() { renderPoty(); setupViewer(); loadTally(); setInterval(loadTally, 15000); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();
   window.addEventListener("storage", renderPoty);
