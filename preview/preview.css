@@ -3,7 +3,7 @@
 .yw-poty__body { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); align-items: center; margin-top: clamp(28px, 4vw, 48px); }
 .yw-poty__body:has(> .yw-poty__lead) { display: block; }
 .yw-poty__print { margin: 0; background: #fffef8; padding: 12px; transform: rotate(-2deg); box-shadow: 0 26px 50px rgba(60, 55, 0, .3); }
-.yw-poty__print img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+.yw-poty__print img { display: block; width: 100%; height: auto; }
 .yw-poty__tag { font: 400 14px/1 var(--yw-mono); letter-spacing: .12em; text-transform: uppercase; margin: 0 0 14px; }
 .yw-poty__place { font-size: clamp(36px, 5vw, 72px); font-weight: 900; font-style: italic; letter-spacing: -.02em; line-height: .95; margin: 0; }
 .yw-poty__votes { font: 400 17px/1.4 var(--yw-mono); margin: 16px 0 28px; }
