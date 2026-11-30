@@ -559,8 +559,8 @@
      Phones get a lighter file; Data Saver and slow connections (2G/3G) skip
      the film and keep the still camera, which animates with CSS instead. */
   var FILM = {
-    desktop: "https://d2ol7oe51mr4n9.cloudfront.net/user_3Dl4mbSrgAOV350vkmAXCGz3UQf/051d63eb-49be-42e8-83d1-ee5c310f5c9c.mp4",
-    mobile: "https://d2ol7oe51mr4n9.cloudfront.net/user_3Dl4mbSrgAOV350vkmAXCGz3UQf/f990bcd8-4d40-414c-8948-6c868c410581.mp4",
+    desktop: "https://d2ol7oe51mr4n9.cloudfront.net/user_3Dl4mbSrgAOV350vkmAXCGz3UQf/81ba9d4d-b78d-44a4-9f2b-7dec1cb3efeb.mp4",
+    mobile: "https://d2ol7oe51mr4n9.cloudfront.net/user_3Dl4mbSrgAOV350vkmAXCGz3UQf/295890d7-7d6c-4ce1-9808-fc0de442dce7.mp4",
   };
   var film = intro.querySelector(".yw-intro__film");
   var filmReady = false, filmDur = 0, filmTarget = 0, filmCur = 0, filmRaf = 0;
@@ -873,7 +873,7 @@
       stageEl.style.setProperty("--ff", ff.toFixed(4));
       stageEl.style.setProperty("--film", ff.toFixed(4));
       stageEl.style.setProperty("--bulbfade", (1 - clamp01(ff * 14)).toFixed(3));
-      var bulbTop = root.classList.contains("yw-film-on") ? 26 + 24 * Math.pow(ff, 1.4) : 26;
+      var bulbTop = root.classList.contains("yw-film-on") ? 21.5 + 9.5 * Math.pow(ff, 1.4) : 21.5;
       bulb.style.top = bulbTop.toFixed(2) + "%";
       if (p > 0.02 || flash > 0) stageEl.style.setProperty("--flash", flash.toFixed(3));
       else if (hasScrolled) stageEl.style.setProperty("--flash", "0");
