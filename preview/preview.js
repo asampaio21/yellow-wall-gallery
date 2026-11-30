@@ -37,7 +37,10 @@
     renderPoty();
   }
   function loadTally() {
-    return window.TPVotes.results().then(function (t) { tally = t; renderPoty(); }, function () {});
+    return window.TPVotes.results().then(function (t) {
+      if (JSON.stringify(t) === JSON.stringify(tally)) return;   // nothing new, leave it alone
+      tally = t; renderPoty();
+    }, function () {});
   }
 
   /* ---------- "Photo of the year" section ---------- */
