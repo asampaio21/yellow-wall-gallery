@@ -98,7 +98,9 @@
     var sec = document.getElementById("vote"), ticking = false;
     function update() {
       ticking = false;
-      var past = window.scrollY > window.innerHeight * 1.2;
+      var intro = document.querySelector(".yw-intro");
+      var past = !document.documentElement.classList.contains("yw-autoplay") &&
+        (intro ? intro.getBoundingClientRect().bottom < 0 : window.scrollY > window.innerHeight * 1.2);
       var r = sec && sec.getBoundingClientRect();
       var atVote = r && r.top < window.innerHeight * 0.8 && r.bottom > 0;
       var on = past && !atVote;
